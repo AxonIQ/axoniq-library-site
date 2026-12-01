@@ -671,48 +671,101 @@ Snapshot storage is now an explicit dependency of the entity module.</p>
 </div>
 </div>
 </div>
-<div class="sect1">
+<div class="sect1 axoniq-feature">
 <h2 id="reusing_existing_snapshots"><a class="anchor" href="#reusing_existing_snapshots"></a>Reusing existing Axon Framework 4 snapshots</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The stores above only begin writing snapshots once your application runs on Axon Framework 5.
-The snapshots you already hold from Axon Framework 4 cannot be carried over, because the two versions locate a snapshot in the event stream with incompatible numbering:</p>
+<p>When a context runs on Dynamic Consistency Boundary (DCB) storage, Axon Server keeps the snapshots Axon Framework 4 takes, both those taken before the context was migrated and those taken by Axon Framework 4 applications still running against it.
+Axon Server stores such an <em>aggregate-based snapshot</em> under the identifier of its aggregate, positioned in the context-wide event stream, and identified by its payload type (the aggregate class) and revision.</p>
+</div>
+<div class="paragraph">
+<p>An Axon Framework 5 application can start from these snapshots instead of replaying an entity&#8217;s full history.
+An aggregate-based snapshot holds Axon Framework 4 aggregate state, in the format it was serialized with, so it is lifted into the entity type explicitly, through a snapshot transformation:</p>
+</div>
+<div class="listingblock pseudocode">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">XStream xStream = new XStream();
+xStream.allowTypes(new Class&lt;?&gt;[]{LegacyAccount.class});
+xStream.alias("com.example.bank.BankAccount", LegacyAccount.class);
+
+SnapshotTransformerChain chain = SnapshotTransformerChain.builder()
+        .register(SnapshotTransformation
+                .pathFromAggregateBased(VersionedType.of("com.example.bank.BankAccount", "0.0.0"))
+                .storedBy(new XStreamConverter(xStream))
+                .to(VersionedType.of("com.example.bank.Account", "1.0.0"))
+                .transform(LegacyAccount.class, legacy -&gt; new Account(legacy.id, legacy.balance))
+                .build())
+        .build();
+
+configurer.componentRegistry(registry -&gt; registry.registerComponent(SnapshotTransformerChain.class, c -&gt; chain));</code></pre>
+</div>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Aggregate-based storage</strong> (the Axon Framework 4 model, and the aggregate-based storage engines in Axon Framework 5) numbers events per entity, each entity starting at 0.</p>
+<p><code>pathFromAggregateBased</code> names the payload type and revision of the Axon Framework 4 snapshots to start from.
+A snapshot without a revision has version <code>0.0.0</code>.
+Register a path for each revision you can read.</p>
 </li>
 <li>
-<p><strong>Dynamic Consistency Boundary (DCB) storage</strong> numbers events context-wide, as a single global index shared by every event.</p>
+<p><code>storedBy</code> declares the converter the snapshot was serialized with.
+Axon Framework 4 serializes snapshots with XStream by default, which the <code>XStreamConverter</code> of the <code>axoniq-legacy</code> module reads.</p>
+</li>
+<li>
+<p><code>to</code> and <code>transform</code> map the stored state into the entity type, identified by its name and version.</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>An Axon Framework 4 snapshot is positioned only by its aggregate sequence number and carries no global index, so a DCB store has no way to know where in the global stream to resume.</p>
+<p>Registering the chain is all that is needed: when an entity is sourced, Axon Framework 5 also asks Axon Server for the aggregate-based snapshot of its identifier, and lifts it before the entity sees it.</p>
 </div>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
 <div class="paragraph">
-<p>Existing Axon Framework 4 snapshots are therefore neither reusable in Axon Framework 5 nor migratable to a DCB context.
-Once a context is switched to DCB they are ignored entirely: affected entities rebuild from a full event replay, and fresh snapshots are written from then on.</p>
+<p>Rules for aggregate-based snapshots:</p>
 </div>
-</td>
-</tr>
-</table>
+<div class="ulist">
+<ul>
+<li>
+<p>An aggregate-based snapshot is only used when its payload type and revision match a declared path.
+Any other snapshot stored under the same aggregate identifier, such as one of a revision you did not declare, is passed over, and the entity is sourced in full.</p>
+</li>
+<li>
+<p>An aggregate-based snapshot is only looked for when the entity has no snapshot of its own.
+Once sourced, the entity writes and uses snapshots of its own type, even when Axon Framework 4 keeps writing newer ones.</p>
+</li>
+<li>
+<p>Give the entity a name or version that differs from the payload type and revision of the Axon Framework 4 snapshots, so a snapshot of either cannot be mistaken for the other.</p>
+</li>
+<li>
+<p>The lookup requires an Axon Server version that supports snapshot-aware sourcing.
+Against an older Axon Server, aggregate-based snapshots are not found, and entities rebuild from their event streams.</p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="_running_axon_framework_4_and_5_side_by_side"><a class="anchor" href="#_running_axon_framework_4_and_5_side_by_side"></a>Running Axon Framework 4 and 5 side by side</h3>
+<div class="paragraph">
+<p>Axon Framework 4 and 5 applications can source the same entities from the same DCB context at the same time.
+Axon Framework 4 keeps starting from its own snapshots, and never sees those Axon Framework 5 writes, as they are stored separately.</p>
+</div>
+<div class="paragraph">
+<p>Axon Server tags the events Axon Framework 4 appends with the aggregate type as key, and with <code>AGGREGATE_ID</code>, both with the aggregate identifier as value.
+An Axon Framework 5 entity sources those events through the aggregate type tag.
+For Axon Framework 4 to see the events Axon Framework 5 appends to the same entity, tag them the same way, including <code>AGGREGATE_ID</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_without_a_transformation"><a class="anchor" href="#_without_a_transformation"></a>Without a transformation</h3>
+<div class="paragraph">
+<p>Without a declared path, existing Axon Framework 4 snapshots are not used: affected entities rebuild from a full event replay, and fresh snapshots are written from then on.</p>
 </div>
 <div class="paragraph">
 <p>This is not a correctness problem: a snapshot is only an optional cache, and every entity can be rebuilt from its event stream.
 It is a performance one, and the cost depends on your domain.
 Until fresh snapshots accumulate, each affected entity is sourced from its full history, so the first load after migration is slower.
 For short streams this is negligible, but an entity with a long stream, hundreds of thousands or millions of events, can suffer a significant response-time hit.
-There is no single answer here: assess the impact against your longest-lived entities and plan for the initial replay accordingly.
+Assess the impact against your longest-lived entities, and declare a path for those whose replay would be too slow.
 For the storage engine choices that decide whether a context runs in aggregate-based or DCB mode, see the <a href="../event-store/" class="xref page">Event Store migration</a>.</p>
+</div>
 </div>
 </div>
 </div>
