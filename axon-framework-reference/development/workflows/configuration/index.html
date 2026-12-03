@@ -652,6 +652,13 @@ registration, so it still requires this method; see <a href="#custom-workflow-co
 ))</code></pre>
 </div>
 </div>
+<div class="paragraph">
+<p>A start condition must give the same answer for the same event, every time.
+The engine evaluates it twice per event: once to pick the segment the event goes to, and once when that segment handles the event.
+If the first evaluation accepts the event, only the segment that owns the new workflow gets the event.
+If the second evaluation then rejects it, no workflow starts from the event.
+So a start condition must not read the clock, a database or an external service.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -804,8 +811,9 @@ A node that lost its claim without noticing has its append rejected, logs a warn
 <div class="sect2">
 <h3 id="snapshots"><a class="anchor" href="#snapshots"></a>Snapshots</h3>
 <div class="paragraph">
-<p>The engine sources two event-sourced entities: the list of running workflows and the state of each workflow instance.
-Without snapshots, a node that takes over replays the full event history of both.
+<p>The engine sources three event-sourced entities: the list of running workflows, the state of each workflow instance, and the list of open waits.
+Without snapshots, a node that takes over replays the full event history of each.
+A node loads both lists on every segment claim, so a node that claims many segments replays that history once per segment.
 Snapshots are off by default.
 Enable them on the <code>WorkflowConfigurer</code>:</p>
 </div>
@@ -815,7 +823,8 @@ Enable them on the <code>WorkflowConfigurer</code>:</p>
                   .snapshots(snapshots -&gt; snapshots
                           .enabled(true)
                           .runningWorkflows(SnapshotPolicy.afterEvents(500))   <i class="conum" data-value="1"></i><b>(1)</b>
-                          .workflowState(SnapshotPolicy.afterEvents(200)));    <i class="conum" data-value="2"></i><b>(2)</b></code></pre>
+                          .workflowState(SnapshotPolicy.afterEvents(200))      <i class="conum" data-value="2"></i><b>(2)</b>
+                          .waitAssociations(SnapshotPolicy.afterEvents(500))); <i class="conum" data-value="3"></i><b>(3)</b></code></pre>
 </div>
 </div>
 <div class="colist arabic">
@@ -828,11 +837,15 @@ Enable them on the <code>WorkflowConfigurer</code>:</p>
 <td><i class="conum" data-value="2"></i><b>2</b></td>
 <td>The policy for the workflow state. Each workflow instance has a snapshot of its own, stored under its workflow id.</td>
 </tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>The policy for the list of open waits. There is one list, so there is one snapshot of it.</td>
+</tr>
 </table>
 </div>
 <div class="paragraph">
-<p>Both policies default to a snapshot after 50 sourced events.
-The setting applies to every <code>WorkflowModule</code> of the application, because all modules share both entities.
+<p>All three policies default to a snapshot after 50 sourced events.
+The setting applies to every <code>WorkflowModule</code> of the application, because all modules share these entities.
 The history projector does not source these entities, so snapshots do not affect it.</p>
 </div>
 <div class="paragraph">
@@ -942,6 +955,11 @@ The history processor uses the same properties under <code>axon.workflow.history
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>workflow-state.after-events</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>50</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Number of sourced events after which the state of a workflow instance is snapshotted.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>wait-associations.after-events</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>50</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of sourced events after which the list of open waits is snapshotted.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1147,7 +1165,7 @@ The engine manages a set of internal metadata keys automatically, and Axon Frame
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>workflowEvent=waitForStep</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Added to <code>waitForEvent</code> step STARTED and terminal events.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added to <code>waitForEvent</code> and <code>sleep</code> step events with status STARTED, COMPLETED, TIMED_OUT or CANCELLED.</p></td>
 </tr>
 </tbody>
 </table>
