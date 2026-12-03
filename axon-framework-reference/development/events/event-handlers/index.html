@@ -711,11 +711,12 @@ The resulting name is then used to register the handler.
 The component in charge of this resolution is the <code>MessageTypeResolver</code>, which is explained in more detail <a href="../../messaging-concepts/anatomy-message/#message_type_resolution" class="xref page">here</a>.</p>
 </div>
 <div class="paragraph">
-<p>If you need to override the name used to register the event handler or if the event payload does not contain the <code>@Event</code> annotation at all, you should define the <code>eventName</code> attribute of the <code>@EventHandler</code>:</p>
+<p>If you need to override the name used to register the event handler or if the event payload does not contain the <code>@Event</code> annotation at all, you should define the <code>namespace</code> and <code>name</code> attributes of the <code>@EventHandler</code>.
+They mirror the attributes of the <code>@Event</code> annotation:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventHandler(eventName = "orders.OrderPlaced")
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventHandler(namespace = "orders", name = "OrderPlaced")
 public void handleOrderPlaced(Map&lt;String, Object&gt; eventData) {
     // Handles events with qualified name "orders.OrderPlaced"
     // Payload is converted to Map at handling time
@@ -723,8 +724,111 @@ public void handleOrderPlaced(Map&lt;String, Object&gt; eventData) {
 </div>
 </div>
 <div class="paragraph">
-<p><code>@EventSourcingHandler</code> has the same <code>eventName</code> attribute.
-Use it when an entity evolves from an event published under a name that differs from its payload class, for example an event from another module that the entity reads through its own class.</p>
+<p>You only have to define the parts that differ from the name of the payload type.
+An undefined <code>namespace</code> or <code>name</code> is taken from the name the payload type resolves to:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventHandler(namespace = "legacy")
+public void onLegacyOrderPlaced(OrderPlacedEvent event) {
+    // Handles events with qualified name "legacy.OrderPlaced"
+    // The local name "OrderPlaced" is taken from the @Event annotation on OrderPlacedEvent
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>A payload without an <code>@Event</code> annotation resolves to its package and simple name. <code>Map</code> resolves to <code>java.util.Map</code>. Setting only <code>name</code> keeps that namespace, so <code>@EventHandler(name = "OrderPlaced")</code> on a <code>Map</code> parameter subscribes to <code>java.util.OrderPlaced</code>. That handler does not receive an event published as <code>orders.OrderPlaced</code>. Set both <code>namespace</code> and <code>name</code> when the payload has no name of its own.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Alternatively, the <code>eventName</code> attribute takes the fully qualified name, for example <code>"orders.OrderPlaced"</code>.
+It cannot be combined with <code>namespace</code> or <code>name</code>.</p>
+</div>
+<div class="paragraph">
+<p>To handle events published under several names with a single method, repeat the annotation.
+Each occurrence registers the method as a separate event handler, for example to handle events stored under a previous name:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventHandler(namespace = "orders", name = "OrderPlaced")
+@EventHandler(namespace = "orders", name = "OrderCreated")
+public void onOrderPlacedOrCreated(OrderPlacedEvent event) {
+    // Handles events with qualified name "orders.OrderPlaced" and "orders.OrderCreated"
+    // Both are converted to OrderPlacedEvent at handling time
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Names declared on <code>@EventHandler</code> replace the name of the payload type instead of adding to it.
+<code>@Event</code> sets the name an event is published under, and <code>@EventHandler</code> sets the names a handler consumes.
+For example, <code>@EventHandler(namespace = "legacy")</code> on a method handling <code>OrderPlacedEvent</code> handles <code>legacy.OrderPlaced</code> only, not <code>orders.OrderPlaced</code>.
+To also handle the name of the payload type, add an <code>@EventHandler</code> without attributes:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventHandler
+@EventHandler(namespace = "legacy")
+public void onCurrentOrLegacyOrderPlaced(OrderPlacedEvent event) {
+    // Handles "orders.OrderPlaced", the name of the payload type, and "legacy.OrderPlaced"
+    // Without the first annotation, only "legacy.OrderPlaced" is handled
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>An omitted or empty <code>namespace</code> uses the namespace of the name the payload type resolves to, <code>orders</code> for an <code>OrderPlacedEvent</code> published as <code>orders.OrderPlaced</code>.
+To subscribe to a name that has no namespace, use <code>Namespace.NONE</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventHandler(namespace = Namespace.NONE, name = "OrderPlaced")
+public void onOrderPlacedWithoutNamespace(OrderPlacedEvent event) {
+    // Handles events with qualified name "OrderPlaced", stored without a namespace
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The same constant on <code>@Event(namespace = Namespace.NONE)</code> publishes the event under a name without a namespace.</p>
+</div>
+<div class="paragraph">
+<p>To reuse a set of names across handlers, place the <code>@EventHandler</code> annotations on an annotation of your own.
+Each <code>@EventHandler</code> on that annotation registers the annotated method as a separate event handler:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+@EventHandler(namespace = "orders", name = "OrderPlaced")
+@EventHandler(namespace = "orders", name = "OrderCreated")
+public @interface OrderPlacedHandler {
+
+}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@OrderPlacedHandler
+public void onOrderPlaced(OrderPlacedEvent event) {
+    // Handles events with qualified name "orders.OrderPlaced" and "orders.OrderCreated"
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Attributes of your annotation override the same-named attributes of each <code>@EventHandler</code> on it.
+For example, a <code>name</code> attribute on your annotation sets the local name, while the <code>@EventHandler</code> annotations on it set the namespaces.</p>
+</div>
+<div class="paragraph">
+<p><code>@EventSourcingHandler</code> has the same <code>namespace</code>, <code>name</code>, and <code>eventName</code> attributes, and can be repeated as well.
+Use them when an entity evolves from an event published under a name that differs from its payload class, for example an event from another module that the entity reads through its own class.</p>
 </div>
 </div>
 </div>
