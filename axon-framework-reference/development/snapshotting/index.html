@@ -827,6 +827,9 @@ The mapper receives the state converted to the given input type.</p>
 <p>Transformations are joined where one leads to the name and version another starts from, so a snapshot stored under <code>account</code> <code>1.0.0</code> in the example is transformed to <code>ledger</code> <code>2.0.0</code> through both.</p>
 </div>
 <div class="paragraph">
+<p>Several transformations may also start from the same name and version, as described in <a href="#splitting_a_large_entity">Splitting a large entity</a>.</p>
+</div>
+<div class="paragraph">
 <p>When an entity is sourced, its snapshot is also looked up under every earlier name and version that a registered transformation leads from, in a single call to the snapshot store, nearest first.
 A snapshot found under one of them is transformed into the entity&#8217;s current name and version before the entity receives it.
 The transformed snapshot is not stored; the entity takes snapshots of its own type as its <code>SnapshotPolicy</code> decides.</p>
@@ -849,7 +852,52 @@ The entity is sourced from its full event stream instead when:</p>
 </ul>
 </div>
 <div class="paragraph">
-<p><code>SnapshotTransformerChain.Builder</code> rejects a set of transformations with a <code>ChainConfigurationException</code> when two transformations start from the same name and version, when the transformations form a cycle, when snapshots of one entity type can be transformed from aggregate-based snapshots of more than one payload type, or when the payload type and revision of an aggregate-based snapshot coincide with a name and version a regular snapshot of the same entity may be stored under.</p>
+<p><code>SnapshotTransformerChain.Builder</code> rejects a set of transformations with a <code>ChainConfigurationException</code> when a snapshot can be transformed into one name and version along more than one path, when the transformations form a cycle, when snapshots of one entity type can be transformed from aggregate-based snapshots of more than one payload type, or when the payload type and revision of an aggregate-based snapshot coincide with a name and version a regular snapshot of the same entity may be stored under.</p>
+</div>
+<div class="sect2">
+<h3 id="splitting_a_large_entity"><a class="anchor" href="#splitting_a_large_entity"></a>Splitting a large entity</h3>
+<div class="paragraph">
+<p>An entity that grew too large, such as an Axon Framework 4 aggregate holding everything about an order for example, can be split into several smaller Axon Framework 5 entities without giving up its existing snapshots.
+Each new entity declares a transformation from the same stored snapshot, taking the part of the state it needs:</p>
+</div>
+<div class="listingblock pseudocode">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">VersionedType order = VersionedType.of("com.example.order.Order", "0.0.0");
+
+SnapshotTransformerChain chain = SnapshotTransformerChain.builder()
+        .register(SnapshotTransformation.fromAggregateBased(order)
+                .storedBy(xStreamConverter)
+                .to(VersionedType.of("orderLines", "1.0.0"))
+                .transform(LegacyOrder.class, legacy -&gt; new OrderLines(legacy.orderId, legacy.lines)))
+        .register(SnapshotTransformation.fromAggregateBased(order)
+                .storedBy(xStreamConverter)
+                .to(VersionedType.of("shipment", "1.0.0"))
+                .transform(LegacyOrder.class, legacy -&gt; new Shipment(legacy.orderId, legacy.address)))
+        .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>When an <code>orderLines</code> entity is sourced, the Axon Framework 4 <code>Order</code> snapshot is transformed into <code>OrderLines</code>, and when a <code>shipment</code> entity is sourced, the same snapshot is transformed into <code>Shipment</code>.
+Each new entity takes snapshots of its own type from then on, while the original snapshot keeps serving the entities that have not.</p>
+</div>
+<div class="paragraph">
+<p>A large Axon Framework 5 entity is split the same way, starting with <code>from(&#8230;&#8203;)</code> instead, for example <code>from(VersionedType.of("order", "3.0.0")).to(VersionedType.of("orderLines", "1.0.0"))</code>.</p>
+</div>
+<div class="paragraph">
+<p>A split relies on two things:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The new entities use the identifier of the entity they split from, as snapshots are looked up by the identifier of the entity being sourced.
+An <code>orderLines</code> entity with identifier <code>order-17</code> finds the <code>Order</code> snapshot of <code>order-17</code>.</p>
+</li>
+<li>
+<p>Every event a new entity sources up to the position of the snapshot was also applied to the original entity, as the snapshot takes the place of those events.
+A new entity whose events include ones the original entity never received should not start from its snapshots.</p>
+</li>
+</ul>
+</div>
 </div>
 </div>
 </div>
