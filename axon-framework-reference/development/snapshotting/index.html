@@ -781,21 +781,83 @@ When the entity is renamed, or its version changes because its state changed sha
 A snapshot transformation declares how snapshots stored under an earlier name or version are transformed into the current one, so they can be used instead.</p>
 </div>
 <div class="paragraph">
-<p>Snapshot transformation is part of the <code>axoniq-message-transformation</code> module, described in <a href="../message-transformation/#_adding_the_module" class="xref page">Adding the module</a>.
-It is enabled by registering a <code>SnapshotTransformerChain</code> as a component:</p>
+<p>Snapshot transformation is part of the <code>axoniq-message-transformation</code> module, as described in <a href="../message-transformation/#adding_the_module" class="xref page">Adding the Message Transformation module</a>.
+It is enabled by registering a <code>SnapshotTransformerChain</code> as a component.
+The chain below transforms <code>account</code> snapshots from version <code>1.0.0</code> to <code>2.0.0</code>, and renames them to <code>ledger</code>:</p>
 </div>
-<div class="listingblock pseudocode">
+<div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">SnapshotTransformerChain chain = SnapshotTransformerChain.builder()
-        .register(SnapshotTransformation
-                .from(VersionedType.of("account", "1.0.0"))
-                .to("2.0.0")
-                .transform(AccountV1.class, v1 -&gt; new AccountV2(v1.id(), v1.balanceInCents() / 100)))
-        .register(SnapshotTransformation.rename(VersionedType.of("account", "2.0.0"),
-                                                VersionedType.of("ledger", "2.0.0")))
-        .build();
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import io.axoniq.framework.messaging.transformation.snapshots.SnapshotTransformation;
+import io.axoniq.framework.messaging.transformation.snapshots.SnapshotTransformerChain;
+import org.axonframework.messaging.core.VersionedType;
 
-configurer.componentRegistry(registry -&gt; registry.registerComponent(SnapshotTransformerChain.class, c -&gt; chain));</code></pre>
+public final class AccountSnapshotTransformations {
+
+    public static SnapshotTransformerChain chain() {
+        SnapshotTransformation.Declaration account1To2Transformer =
+                SnapshotTransformation.from(VersionedType.of("account", "1.0.0"))
+                                      .to("2.0.0")
+                                      .transform(
+                                              AccountV1.class,
+                                              v1 -&gt; new AccountV2(v1.id(), v1.balanceInCents() / 100)
+                                      );
+        SnapshotTransformation.Declaration accountToLedgeRename =
+                SnapshotTransformation.rename(VersionedType.of("account", "2.0.0"),
+                                              VersionedType.of("ledger", "2.0.0"));
+        return SnapshotTransformerChain.builder()
+                                       .register(account1To2Transformer)
+                                       .register(accountToLedgeRename)
+                                       .build();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then make the chain available to your configuration as a <code>SnapshotTransformerChain</code> component.
+The framework detects the chain and decorates the event store with it, so there is nothing to wire on the event store itself.
+How you register the component depends on your setup:</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_configuration_api" class="tab">
+<p>Configuration API</p>
+</li>
+<li id="_tabs_1_spring_boot" class="tab">
+<p>Spring Boot</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_configuration_api--panel" class="tabpanel" aria-labelledby="_tabs_1_configuration_api">
+<div class="paragraph">
+<p>Register the chain as a component on your <code>EventSourcingConfigurer</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">configurer.componentRegistry(
+        registry -&gt; registry.registerComponent(
+                SnapshotTransformerChain.class,
+                config -&gt; AccountSnapshotTransformations.chain()
+        )
+);</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_spring_boot--panel" class="tabpanel" aria-labelledby="_tabs_1_spring_boot">
+<div class="paragraph">
+<p>Expose the chain as a bean of type <code>SnapshotTransformerChain</code>.
+Axon&#8217;s Spring Boot integration registers it as a component:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public SnapshotTransformerChain snapshotTransformerChain() {
+    return AccountSnapshotTransformations.chain();
+}</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="paragraph">
@@ -862,20 +924,32 @@ The entity is sourced from its full event stream instead when:</p>
 <p>An entity that grew too large, such as an Axon Framework 4 aggregate holding everything about an order for example, can be split into several smaller Axon Framework 5 entities without giving up its existing snapshots.
 Each new entity declares a transformation from the same stored snapshot, taking the part of the state it needs:</p>
 </div>
-<div class="listingblock pseudocode">
+<div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">VersionedType order = VersionedType.of("com.example.order.Order", "0.0.0");
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public static SnapshotTransformerChain chain(Converter xStreamConverter) {
+    VersionedType order = VersionedType.of("com.example.order.Order", "0.0.0");
 
-SnapshotTransformerChain chain = SnapshotTransformerChain.builder()
-        .register(SnapshotTransformation.fromAggregateBased(order)
-                .storedBy(xStreamConverter)
-                .to(VersionedType.of("orderLines", "1.0.0"))
-                .transform(LegacyOrder.class, legacy -&gt; new OrderLines(legacy.orderId, legacy.lines)))
-        .register(SnapshotTransformation.fromAggregateBased(order)
-                .storedBy(xStreamConverter)
-                .to(VersionedType.of("shipment", "1.0.0"))
-                .transform(LegacyOrder.class, legacy -&gt; new Shipment(legacy.orderId, legacy.address)))
-        .build();</code></pre>
+    SnapshotTransformation.Declaration orderToOrderLinesTransformer =
+            SnapshotTransformation.fromAggregateBased(order)
+                                  .storedBy(xStreamConverter)
+                                  .to(VersionedType.of("orderLines", "1.0.0"))
+                                  .transform(
+                                          LegacyOrder.class,
+                                          legacy -&gt; new OrderLines(legacy.orderId(), legacy.lines())
+                                  );
+    SnapshotTransformation.Declaration orderToShipmentTransformer =
+            SnapshotTransformation.fromAggregateBased(order)
+                                  .storedBy(xStreamConverter)
+                                  .to(VersionedType.of("shipment", "1.0.0"))
+                                  .transform(
+                                          LegacyOrder.class,
+                                          legacy -&gt; new Shipment(legacy.orderId(), legacy.address())
+                                  );
+    return SnapshotTransformerChain.builder()
+                                   .register(orderToOrderLinesTransformer)
+                                   .register(orderToShipmentTransformer)
+                                   .build();
+}</code></pre>
 </div>
 </div>
 <div class="paragraph">
