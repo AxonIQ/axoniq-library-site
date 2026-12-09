@@ -834,24 +834,31 @@ Remember to compose them when needed.</p>
 <div class="sect3">
 <h4 id="_access_control"><a class="anchor" href="#_access_control"></a>Access control</h4>
 <div class="paragraph">
-<p>When engaging in event transformation, certain roles are necessary to ensure secured process.
-Here&#8217;s a detailed explanation of each role:</p>
+<p>When access control is enabled, Axon Server checks the roles of the user or application before it runs a transformation operation.
+Two roles cover event transformation, so the people who prepare a transformation can be different from the people who approve and apply it:</p>
 </div>
 <div class="paragraph">
 <p><strong>TRANSFORM</strong></p>
 </div>
 <div class="paragraph">
-<p>Users granted the TRANSFORM role can prepare a transformation and get information about transformations.
-However, they are not able to apply transformations.</p>
+<p>Grants the <code>TRANSFORM</code> and <code>LIST_TRANSFORMATIONS</code> operations.
+A user or application with this role can start a transformation, add event changes to it, cancel it, list the transformations of a context, and compact the event store.
+This role doesn&#8217;t allow applying a transformation.</p>
 </div>
 <div class="paragraph">
 <p><strong>TRANSFORM_ADMIN</strong></p>
 </div>
 <div class="paragraph">
-<p>To apply a transformation you need the transform_admin role.</p>
+<p>Grants the <code>APPLY_TRANSFORMATION</code> operation.
+A user or application with this role can apply a transformation, which writes the changes to the event store.</p>
 </div>
 <div class="paragraph">
-<p>To create and apply transformations <strong>users will need both roles</strong>.</p>
+<p>Roles are granted per context, so assign them for each context whose events you want to transform.
+To prepare and apply a transformation with the same user or application, <strong>grant both roles</strong>.
+The general roles, such as <code>ADMIN</code>, <code>CONTEXT_ADMIN</code> and <code>USE_CONTEXT</code>, don&#8217;t include these operations.</p>
+</div>
+<div class="paragraph">
+<p>For the mapping between all roles and operations in Axon Server, see <a href="../../security/access-control-matrix/" class="xref page">Access Control Matrix</a>.</p>
 </div>
 </div>
 <div class="sect3">
@@ -883,6 +890,9 @@ In fact, every time I create a new segment version, I&#8217;m doubling the space
 <div class="paragraph">
 <p>You can request the compaction by invoking the <code>EventTransformationChannel#startCompacting</code> method.
 Be carefull, this will permanently delete the previous versions of your events.</p>
+</div>
+<div class="paragraph">
+<p>When access control is enabled, compacting the event store requires the <code>TRANSFORM</code> role for the context.</p>
 </div>
 </div>
 <div class="sect2">
