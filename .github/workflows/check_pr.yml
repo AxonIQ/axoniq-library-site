@@ -57,6 +57,30 @@ jobs:
         echo "--- isolated heading"; printf '<h3 id="x">Db-scheduler event scheduler</h3>\n' > /tmp/iso.html; vale --no-wrap --config .vale.ini /tmp/iso.html || true
         mkdir -p diag-out && cp build/site/axon-framework-reference/4.13/deadlines/event-schedulers/index.html diag-out/page.html && cp -r vale diag-out/vale && cp .vale.ini diag-out/
 
+    - name: Vale diagnostics 2
+      if: always()
+      run: |
+        echo "binary sha256: $(sha256sum $(which vale))"; uname -a; locale | head -3; nproc
+        cat > /tmp/v.html <<'H'
+        <h3 id="a">Db-scheduler event scheduler</h3>
+        <h3 id="b">DB-scheduler event scheduler</h3>
+        <h3 id="c">db-scheduler event scheduler</h3>
+        <h3 id="d">PagerDuty</h3>
+        <h3 id="e">Obtaining the Axoniq Console access token</h3>
+        <h3 id="f">Creating a BDD fixture</h3>
+        <h3 id="g">Other Bad Heading</h3>
+        H
+        sed -i 's/^        //' /tmp/v.html
+        echo "=== variants (stock styles)"; vale --no-wrap --config .vale.ini /tmp/v.html | grep -E " error |✖" || true
+        echo "=== with Db-scheduler added to exceptions"
+        cp vale/AxonIQ/Headings.yml /tmp/Headings.bak
+        sed -i 's/^  - db-scheduler$/  - db-scheduler\n  - Db-scheduler/' vale/AxonIQ/Headings.yml
+        vale --no-wrap --config .vale.ini /tmp/v.html | grep -E " error |✖" || true
+        echo "=== with db-scheduler removed from exceptions"
+        cp /tmp/Headings.bak vale/AxonIQ/Headings.yml; sed -i '/^  - db-scheduler$/d' vale/AxonIQ/Headings.yml
+        vale --no-wrap --config .vale.ini /tmp/v.html | grep -E " error |✖" || true
+        cp /tmp/Headings.bak vale/AxonIQ/Headings.yml
+
     - name: Upload diagnostics
       if: always()
       uses: actions/upload-artifact@v4
