@@ -522,6 +522,63 @@ The differences lie in the used interceptor chain implementation, which is uniqu
 </div>
 </div>
 <div class="sect1">
+<h2 id="handler-failures"><a class="anchor" href="#handler-failures"></a>Handler failures</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A message handler can fail in two ways:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Synchronously</strong>, by throwing an exception.</p>
+</li>
+<li>
+<p><strong>Asynchronously</strong>, by returning a failed result, such as <code>MessageStream.failed(&#8230;&#8203;)</code> or a <code>CompletableFuture</code> that completes exceptionally.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Axon Framework turns a thrown exception into a failed <code>MessageStream</code> before any handler interceptor sees it.
+This applies to annotated handlers and to handlers registered as lambdas, for example through <code>CommandHandlingModule</code>, <code>QueryHandlingModule</code> or <code>SimpleEventHandlingComponent</code>.
+As a result, a handler interceptor receives both kinds of failure in the same form: <code>chain.proceed(&#8230;&#8203;)</code> returns a failed <code>MessageStream</code>.</p>
+</div>
+<div class="paragraph">
+<p>A <code>try</code>/<code>catch</code> block around <code>chain.proceed(&#8230;&#8203;)</code> does not catch these failures.
+React to the returned stream instead, for example with <code>onErrorContinue</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class FailureLoggingInterceptor
+        implements MessageHandlerInterceptor&lt;Message&gt; {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(FailureLoggingInterceptor.class);
+
+    @Override
+    public MessageStream&lt;?&gt; interceptOnHandle(
+            Message message,
+            ProcessingContext context,
+            MessageHandlerInterceptorChain&lt;Message&gt; chain
+    ) {
+        return chain.proceed(message, context)
+                    .onErrorContinue(error -&gt; {
+                        logger.warn("Handling {} failed", message.type(), error);
+                        return MessageStream.failed(error);
+                    });
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Return <code>MessageStream.failed(error)</code> to keep the failure, or another stream, such as <code>MessageStream.empty()</code>, to recover from it.</p>
+</div>
+<div class="paragraph">
+<p>Exception handlers react to the failed stream as well, so both kinds of failure reach them.
+This covers <a href="../component-message-intercepting/#ExceptionHandler" class="xref page"><code>@ExceptionHandler</code></a> methods and exception handlers registered through <code>withExceptionHandler(&#8230;&#8203;)</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="generic-message-interceptors"><a class="anchor" href="#generic-message-interceptors"></a>Generic message interceptors</h2>
 <div class="sectionbody">
 <div class="paragraph">

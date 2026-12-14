@@ -1035,11 +1035,59 @@ This ensures every dispatch, including the time spent inside the metering decora
 </div>
 <div class="paragraph">
 <p>Axon Framework&#8217;s own decorators, such as the ones adding <a href="../../messaging-concepts/message-intercepting/" class="xref page">intercepting</a>
-or <a href="../../monitoring/tracing/" class="xref page">tracing</a>, each use a fixed <code>order</code> value defined as a constant either on the decorating class itself or on the <code>ConfigurationEnhancer</code> that registers it.
-To place your own decorator before or after one of these, look up that constant in the framework source and choose an <code>order</code> value lower or higher than it, depending on where your decorator needs to sit.
-These constants are typically exposed as <code>public static final int</code>
-fields, so where available, reference them directly instead of hardcoding the numeric value.
-Since Axon Framework may adjust these constants between releases as new decorators are introduced, treat the surrounding source as the source of truth rather than relying on a value you noted down previously.</p>
+or <a href="../../monitoring/tracing/" class="xref page">tracing</a>, use the order constants of the <code>DecoratorOrder</code> class.
+To place your own decorator before or after one of these, reference the matching constant and add or subtract a margin, for example <code>DecoratorOrder.INTERCEPTING + 10</code>.
+The constants, from innermost to outermost, are:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Constant</th>
+<th class="tableblock halign-left valign-top">Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INNERMOST</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The lowest possible order. Applied first, closest to the decorated component.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INTERCEPTING</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The decorators that intercept messages, such as the intercepting command bus, event bus, event sink, event handling component, and query bus.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CONVERTING</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The decorator that converts payloads on a gateway.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RETRYING</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The decorator that retries failed commands. It sits outside the intercepting decorators, so retried commands pass through the interceptor chain again.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DEFAULT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Decorators without ordering requirements relative to other decorators.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HIERARCHICAL</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The decorators that late-bind a parent-aware variant of a component, such as the <code>StateManager</code> that falls back to the parent configuration.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TRACING</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The tracing decorators. They wrap the decorators above, yet leave room for custom decorators to wrap them.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>OUTERMOST</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The highest possible order. Applied last, as the outermost wrapper.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>When an extension or application needs a position of its own, define a constant relative to these values, such as <code>DecoratorOrder.DEFAULT + 100</code>, and leave room on both sides so other decorators can still be placed in between.
+The values of the constants are stable API.</p>
 </div>
 </div>
 <div class="sect2">
