@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script>(function(){try{var t=localStorage.getItem('axoniq-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
+        <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Major Releases</title>
+    <link rel="canonical" href="https://docs.axoniq.io/axon-server-reference/v2026.2/rn-as-major-releases/">
+    <link rel="prev" href="../release-notes/">
+    <link rel="next" href="../rn-as-minor-releases/">
+    <meta name="generator" content="Antora 3.2.3">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/tabs.css">
+    <link rel="icon" href="../../../_/img/favicon.png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../../../_/img/favicon.png"><!-- 180×180 -->
+    <link rel="manifest" href="../../../_/static/manifest.webmanifest">
+    <!-- event terminal -->
+    <style>
+    .badge {
+      display: inline-block;
+      padding: 0.15em 0.5em;
+      font-size: 0.75em;
+      font-weight: 600;
+      line-height: 1;
+      color: #fff;
+      background-color: #1a73e8;
+      border-radius: 0;
+      vertical-align: middle;
+      margin-left: 0.4em;
+    }
+
+    /* Event terminal — light theme */
+    .event-terminal {
+      background: #fafbfc;
+      border: 1px solid #e1e4e8;
+      border-radius: 6px;
+      margin-top: 0.5em;
+      margin-bottom: 1em;
+      overflow: hidden;
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.82em;
+      line-height: 1.6;
+    }
+    .et-header {
+      background: #f0f2f5;
+      color: #24292f;
+      padding: 0.4em 0.8em;
+      font-weight: 600;
+      font-size: 0.9em;
+      border-bottom: 1px solid #e1e4e8;
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+    }
+    .et-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1e8e3e;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .et-live-dot.recording {
+      animation: et-blink 0.8s ease-in-out infinite;
+      background: #f9ab00;
+    }
+    @keyframes et-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+    .et-body { padding: 0.3em 0; }
+    .et-row {
+      padding: 0.15em 0.8em;
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      transition: background-color 0.15s, opacity 0.25s, transform 0.25s;
+    }
+    .et-row:hover { background: #f0f2f5; }
+    .et-row.et-hidden {
+      opacity: 0; height: 0; padding-top: 0; padding-bottom: 0;
+      overflow: hidden; transform: translateX(-8px);
+    }
+    .et-row.et-visible { opacity: 1; height: auto; transform: translateX(0); }
+    .et-row.et-flash { background: #e8f0fe; }
+
+    .et-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      display: inline-block; flex-shrink: 0;
+    }
+    .et-dot.started    { background: #1a73e8; }
+    .et-dot.completed  { background: #1e8e3e; }
+    .et-dot.timedout   { background: #e8710a; }
+    .et-dot.failed     { background: #d93025; }
+    .et-dot.cancelled  { background: #9334e6; }
+    .et-dot.retrying   { background: #f9ab00; }
+    .et-dot.external   { background: #e8710a; border: 2px solid #e8710a; background: #fff; }
+
+    .et-name { color: #24292f; font-weight: 500; }
+    .et-payload { color: #8b949e; margin-left: auto; font-size: 0.9em; }
+    .et-key { color: #0550ae; }
+    .et-str { color: #0a3069; }
+    .et-num { color: #0550ae; }
+    .et-bool { color: #cf222e; }
+
+    /* Controls */
+    .et-controls {
+      display: flex; align-items: center; gap: 0.4em;
+      padding: 0.5em 0; margin-top: 1.5em;
+    }
+    .et-btn {
+      background: #f0f2f5; border: 1px solid #d0d7de; border-radius: 4px;
+      padding: 0.25em 0.6em; font-size: 0.85em; cursor: pointer;
+      color: #24292f; transition: background 0.1s; line-height: 1;
+    }
+    .et-btn:hover { background: #e1e4e8; }
+    .et-btn:active { background: #d0d7de; }
+    .et-play { background: #1a73e8; color: #fff; border-color: #1a73e8; padding: 0.25em 0.8em; }
+    .et-play:hover { background: #1557b0; }
+    .et-counter {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.8em; color: #8b949e; margin-left: 0.5em;
+    }
+    .et-legend {
+      display: flex; gap: 1.2em; align-items: center;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.75em; color: #666; margin-bottom: 1.5em; padding: 0.3em 0;
+    }
+    .et-legend .et-dot { margin-right: 0.3em; }
+
+    /* Hide source data */
+    .et-src { display: none; }
+    </style>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+      function highlightJson(raw) {
+        if (!raw) return '';
+        return raw
+          .replace(/"([^"]+)"(?=\s*:)/g, '<span class="et-key">"$1"</span>')
+          .replace(/:\s*"([^"]*?)"/g, ': <span class="et-str">"$1"</span>')
+          .replace(/:\s*(true|false)/g, ': <span class="et-bool">$1</span>')
+          .replace(/:\s*(\d+\.?\d*)/g, ': <span class="et-num">$1</span>');
+      }
+
+      function parseLine(line) {
+        line = line.trim();
+        if (!line) return null;
+        var m = line.match(/^(\d+)\s+(started|completed|timedout|failed|cancelled|retrying|external)\s+(\S+)\s*(.*)?$/);
+        if (!m) return null;
+        return { step: parseInt(m[1]), status: m[2], name: m[3], payload: m[4] || '' };
+      }
+
+      function buildPlayer(el) {
+        var autoplay = el.hasAttribute('data-autoplay');
+        var sources = el.querySelectorAll('.et-src');
+        var statuses = {};
+
+        // Build controls
+        var controls = document.createElement('div');
+        controls.className = 'et-controls';
+        controls.innerHTML =
+          '<button class="et-btn" title="Reset">⏮</button>' +
+          '<button class="et-btn" title="Step back">◀</button>' +
+          '<button class="et-btn et-play" title="Play">▶</button>' +
+          '<button class="et-btn" title="Step forward">▶|</button>' +
+          '<span class="et-counter"></span>';
+        el.insertBefore(controls, sources[0]);
+
+        // Build terminals
+        sources.forEach(function(src) {
+          var title = src.getAttribute('data-title') || '';
+          var lines = src.textContent.split('\n');
+          var terminal = document.createElement('div');
+          terminal.className = 'event-terminal';
+          var header = '<div class="et-header"><span class="et-live-dot"></span>' + title + '</div><div class="et-body">';
+          var rows = '';
+          lines.forEach(function(line) {
+            var ev = parseLine(line);
+            if (!ev) return;
+            statuses[ev.status] = true;
+            var payloadHtml = ev.payload ? '<span class="et-payload">' + highlightJson(ev.payload) + '</span>' : '';
+            rows += '<div class="et-row" data-step="' + ev.step + '">' +
+              '<span class="et-dot ' + ev.status + '"></span>' +
+              '<span class="et-name">' + ev.name + '</span>' +
+              payloadHtml + '</div>';
+          });
+          terminal.innerHTML = header + rows + '</div>';
+          el.insertBefore(terminal, src);
+        });
+
+        // Build legend
+        var legendMap = {
+          started: 'STARTED', completed: 'COMPLETED', timedout: 'TIMED_OUT',
+          failed: 'FAILED', cancelled: 'CANCELLED', retrying: 'RETRYING', external: 'EXTERNAL'
+        };
+        var legend = document.createElement('div');
+        legend.className = 'et-legend';
+        Object.keys(legendMap).forEach(function(s) {
+          if (statuses[s]) {
+            legend.innerHTML += '<span class="et-dot ' + s + '"></span> ' + legendMap[s] + ' ';
+          }
+        });
+        el.appendChild(legend);
+
+        // Init player state
+        var allRows = el.querySelectorAll('.et-row[data-step]');
+        var maxStep = 0;
+        allRows.forEach(function(r) {
+          var s = parseInt(r.getAttribute('data-step'));
+          if (s > maxStep) maxStep = s;
+        });
+        el._maxStep = maxStep;
+        el._current = 0;
+        el._playing = false;
+        el._timer = null;
+        el._hasAutoPlayed = false;
+
+        function update() {
+          var current = el._current;
+          allRows.forEach(function(r) {
+            var s = parseInt(r.getAttribute('data-step'));
+            if (s <= current) {
+              r.classList.add('et-visible');
+              r.classList.remove('et-hidden');
+              r.classList.toggle('et-flash', s === current);
+            } else {
+              r.classList.remove('et-visible', 'et-flash');
+              r.classList.add('et-hidden');
+            }
+          });
+          el.querySelector('.et-counter').textContent = current + ' / ' + maxStep;
+          el.querySelector('.et-play').textContent = el._playing ? '⏸' : '▶';
+          var isRecording = current > 0 && current < maxStep;
+          el.querySelectorAll('.et-live-dot').forEach(function(d) {
+            d.classList.toggle('recording', isRecording);
+          });
+        }
+
+        function play() {
+          if (el._current >= maxStep) el._current = 0;
+          el._playing = true;
+          update();
+          el._timer = setInterval(function() {
+            if (el._current < maxStep) { el._current++; update(); }
+            else { el._playing = false; clearInterval(el._timer); update(); }
+          }, 350);
+        }
+
+        // Wire controls
+        var btns = controls.querySelectorAll('.et-btn');
+        btns[0].onclick = function() { el._playing = false; clearInterval(el._timer); el._current = 0; update(); };
+        btns[1].onclick = function() { if (el._current > 0) { el._current--; update(); } };
+        btns[2].onclick = function() {
+          if (el._playing) { el._playing = false; clearInterval(el._timer); update(); }
+          else play();
+        };
+        btns[3].onclick = function() { if (el._current < maxStep) { el._current++; update(); } };
+
+        update();
+
+        // Autoplay on scroll into view
+        if (autoplay && 'IntersectionObserver' in window) {
+          var obs = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+              if (entry.isIntersecting && !el._hasAutoPlayed) {
+                el._hasAutoPlayed = true;
+                obs.disconnect();
+                setTimeout(play, 300);
+              }
+            });
+          }, { threshold: 0.3 });
+          obs.observe(el);
+        }
+      }
+
+      document.querySelectorAll('.et-player').forEach(buildPlayer);
+    });
+    </script>
+
+        <!-- Google Tag Manager -->
+        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-5QD58ZB');</script>
+        <!-- End Google Tag Manager -->
+
+    <script>var uiRootPath = '../../../_'</script>
+
+
+<link rel="icon" href="../../../_/img/favicon.png" type="image/png">
+  </head>
+  <body class="article">
+    <div class="header_container">
+      <div class="banner">
+    <a href="https://docs.axoniq.io/axon-workflow-getting-started/5.4/">Workflows is now live with Axoniq Framework 5.4.0. Visit the Getting Started guide to deploy your first workflow. <span class="banner_button">Get started</span></a>
+</div>
+    </div>
+    <script>(function(){var b=document.querySelector('.banner');if(b)document.documentElement.style.setProperty('--banner-height',b.offsetHeight+'px');})();</script>
+    <div class="content_container">
+      <header class="topbar">
+  <div class="topbar-left">
+    <button type="button" class="topbar-burger" id="drawer-burger" aria-label="Open navigation" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../">Axon Server Reference</a></li>
+    <li><a href="../release-notes/">Release Notes</a></li>
+    <li><a href="./">Major Releases</a></li>
+  </ul>
+</nav>
+  </div>
+  <div class="topbar-right">
+    <div class="theme-switch" role="group" aria-label="Theme">
+      <button type="button" class="theme-switch-btn" data-theme-choice="light" aria-label="Light theme" title="Light">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <button type="button" class="theme-switch-btn" data-theme-choice="dark" aria-label="Dark theme" title="Dark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button type="button" class="theme-switch-btn" data-theme-choice="auto" aria-label="Match system theme" title="Auto">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </button>
+    </div>
+    <button type="button" class="topbar-search" id="cmdk-launch" aria-label="Search documentation">
+      <svg class="topbar-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      <span class="topbar-search-placeholder">Search documentation…</span>
+      <span class="topbar-search-kbd">⌘K / Ctrl+K</span>
+    </button>
+  </div>
+</header>
+      <div class="body">
+<aside class="nav-container" data-component="axon-server-reference" data-version="v2026.2">
+  <nav class="drawer" id="drawer" aria-label="Documentation navigation">
+  <div class="drawer-header">
+    <a class="drawer-brand" href="https://docs.axoniq.io" aria-label="Axoniq Docs home">
+      <img src="../../../_/img/logo.svg" class="drawer-brand-logo" alt=""/>
+      <span class="drawer-brand-label">Axoniq Documentation</span>
+    </a>
+
+    <button type="button" class="drawer-product" id="drawer-product" aria-haspopup="menu" aria-expanded="false">
+      <span class="drawer-product-icon" aria-hidden="true">
+        <img src="../../../_/img/af5.svg" alt=""/>
+      </span>
+      <span class="drawer-product-name">Axon Framework</span>
+      <span class="drawer-product-chip">5.4</span>
+      <svg class="drawer-product-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+
+    <div class="drawer-product-menu" id="drawer-product-menu" role="menu" hidden>
+
+      <section class="product-group" data-product="af" data-product-name="Axon Framework" data-product-icon="img">
+        <header class="product-group-head">
+          <span class="product-group-icon"><img src="../../../_/img/af5.svg" alt=""/></span>
+          <span class="product-group-name">Axon Framework</span>
+        </header>
+        <ul class="product-versions">
+          <li><a role="menuitem" class="product-version" data-version="development" href="../../../axon-framework-reference/development/"><span class="pv-num">development</span><span class="pv-tag pv-tag--dev">Dev</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="5.4" href="../../../axon-framework-reference/5.4/"><span class="pv-num">5.4</span><span class="pv-tag pv-tag--latest">Latest</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="5.3" href="../../../axon-framework-reference/5.3/"><span class="pv-num">5.3</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="5.2" href="../../../axon-framework-reference/5.2/"><span class="pv-num">5.2</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="5.1" href="../../../axon-framework-reference/5.1/"><span class="pv-num">5.1</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="5.0" href="../../../axon-framework-reference/5.0/"><span class="pv-num">5.0</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="4.13" href="../../../axon-framework-reference/4.13/"><span class="pv-num">4.13 (LTS)</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="4.12" href="../../../axon-framework-reference/4.12/"><span class="pv-num">4.12</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="4.11" href="../../../axon-framework-reference/4.11/"><span class="pv-num">4.11</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="4.10" href="../../../axon-framework-reference/4.10/"><span class="pv-num">4.10</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="0" href="../../../axon-framework-reference/0/"><span class="pv-num">older releases</span></a></li>
+        </ul>
+      </section>
+
+      <section class="product-group" data-product="as" data-product-name="Axon Server" data-product-icon="img">
+        <header class="product-group-head">
+          <span class="product-group-icon"><img src="../../../_/img/axon-server.svg" alt=""/></span>
+          <span class="product-group-name">Axon Server</span>
+        </header>
+        <ul class="product-versions">
+          <li><a role="menuitem" class="product-version" data-version="v2026.2" href="../"><span class="pv-num">v2026.2</span><span class="pv-tag pv-tag--latest">Latest</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="v2026.1" href="../../v2026.1/"><span class="pv-num">v2026.1</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="v2026.0" href="../../v2026.0/"><span class="pv-num">v2026.0</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="v2025.2" href="../../v2025.2/"><span class="pv-num">v2025.2</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="v2025.1" href="../../v2025.1/"><span class="pv-num">v2025.1</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="v2025.0" href="../../v2025.0/"><span class="pv-num">v2025.0</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="v2024.2" href="../../v2024.2/"><span class="pv-num">v2024.2</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="v2024.1" href="../../v2024.1/"><span class="pv-num">v2024.1</span></a></li>
+          <li><a role="menuitem" class="product-version" data-version="0" href="../../0/"><span class="pv-num">older releases</span></a></li>
+        </ul>
+      </section>
+
+
+      <section class="product-group" data-product="platform" data-product-name="Axoniq Platform" data-product-icon="platform">
+        <header class="product-group-head">
+          <span class="product-group-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></span>
+          <span class="product-group-name">Axoniq Platform</span>
+        </header>
+        <ul class="product-versions">
+          <li><a role="menuitem" class="product-version" data-version="" href="../../../axoniq-platform-reference/"><span class="pv-num">default</span><span class="pv-tag pv-tag--latest">Latest</span></a></li>
+        </ul>
+      </section>
+
+      <div class="product-menu-divider">Extensions</div>
+      <section class="product-group" data-product="amqp-extension-reference" data-product-name="Spring AMQP Reference"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">Spring AMQP Reference</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="4.12" href="/amqp-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/amqp-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/amqp-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section><section class="product-group" data-product="jgroups-extension-reference" data-product-name="JGroups Extension Reference"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">JGroups Extension Reference</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="4.12" href="/jgroups-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/jgroups-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/jgroups-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section><section class="product-group" data-product="jobrunr-pro-extension-reference" data-product-name="JobRunr Pro Extension Reference"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">JobRunr Pro Extension Reference</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="4.12" href="/jobrunr-pro-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/jobrunr-pro-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/jobrunr-pro-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section><section class="product-group" data-product="kafka-extension-reference" data-product-name="Kafka Extension Reference"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">Kafka Extension Reference</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="4.12" href="/kafka-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/kafka-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/kafka-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section><section class="product-group" data-product="kotlin-extension-reference" data-product-name="Kotlin Extension Reference"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">Kotlin Extension Reference</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="4.12" href="/kotlin-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/kotlin-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/kotlin-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section><section class="product-group" data-product="mongodb-extension-reference" data-product-name="MongoDB Extension Reference"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">MongoDB Extension Reference</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="main" href="/mongodb-extension-reference/main/"><span class="pv-num">main</span><span class="pv-tag pv-tag--dev">Dev</span></a></li><li><a role="menuitem" class="product-version" data-version="4.12" href="/mongodb-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/mongodb-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/mongodb-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section><section class="product-group" data-product="multitenancy-extension-reference" data-product-name="Multitenancy Extension Reference"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">Multitenancy Extension Reference</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="development" href="/multitenancy-extension-reference/development/"><span class="pv-num">development</span><span class="pv-tag pv-tag--dev">Dev</span></a></li><li><a role="menuitem" class="product-version" data-version="4.12" href="/multitenancy-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/multitenancy-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/multitenancy-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section><section class="product-group" data-product="reactor-extension-reference" data-product-name="Reactor Extension Reference"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">Reactor Extension Reference</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="main" href="/reactor-extension-reference/main/"><span class="pv-num">main</span><span class="pv-tag pv-tag--dev">Dev</span></a></li><li><a role="menuitem" class="product-version" data-version="4.12" href="/reactor-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/reactor-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/reactor-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section><section class="product-group" data-product="spring-aot-extension-reference" data-product-name="Spring AOT Extension Guide"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">Spring AOT Extension Guide</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="development" href="/spring-aot-extension-reference/development/"><span class="pv-num">development</span><span class="pv-tag pv-tag--dev">Dev</span></a></li><li><a role="menuitem" class="product-version" data-version="4.12" href="/spring-aot-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/spring-aot-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/spring-aot-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section><section class="product-group" data-product="spring-cloud-extension-reference" data-product-name="Spring Cloud Extension Guide"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">Spring Cloud Extension Guide</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="main" href="/spring-cloud-extension-reference/main/"><span class="pv-num">main</span><span class="pv-tag pv-tag--dev">Dev</span></a></li><li><a role="menuitem" class="product-version" data-version="4.12" href="/spring-cloud-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/spring-cloud-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/spring-cloud-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section><section class="product-group" data-product="tracing-extension-reference" data-product-name="Tracing Extension Guide"><header class="product-group-head"><span class="product-group-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span><span class="product-group-name">Tracing Extension Guide</span></header><ul class="product-versions"><li><a role="menuitem" class="product-version" data-version="main" href="/tracing-extension-reference/main/"><span class="pv-num">main</span><span class="pv-tag pv-tag--dev">Dev</span></a></li><li><a role="menuitem" class="product-version" data-version="4.12" href="/tracing-extension-reference/4.12/"><span class="pv-num">4.12</span><span class="pv-tag pv-tag--latest">Latest</span></a></li><li><a role="menuitem" class="product-version" data-version="4.11" href="/tracing-extension-reference/4.11/"><span class="pv-num">4.11</span></a></li><li><a role="menuitem" class="product-version" data-version="4.10" href="/tracing-extension-reference/4.10/"><span class="pv-num">4.10</span></a></li></ul></section>
+    </div>
+  </div>
+
+  <div class="drawer-body">
+    <section class="nav-section"><div class="nav-section-title" role="heading" aria-level="3">Getting started</div><ul class="nav-tree"><li><a class="nav-link" data-href="/home/basics/" href="/home/basics/">Basics</a></li><li><details class="nav-group" data-nav-id="nav-0"><summary class="nav-link nav-parent" data-href="/home/guides/"><a class="nav-parent-link" href="/home/guides/"><span>Guides</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/home/guides/axon-framework/" href="/home/guides/axon-framework/">Axon Framework</a></li><li><a class="nav-link" data-href="/home/guides/axon-server/" href="/home/guides/axon-server/">Axon Server</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-1"><summary class="nav-link nav-parent" data-href="/axon-framework-5-getting-started/5.4/"><a class="nav-parent-link" href="/axon-framework-5-getting-started/5.4/"><span>Getting Started with Axon Framework 5</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-5-getting-started/5.4/" href="/axon-framework-5-getting-started/5.4/">Introduction</a></li><li><a class="nav-link" data-href="/axon-framework-5-getting-started/5.4/sample-domain-event-modeling/" href="/axon-framework-5-getting-started/5.4/sample-domain-event-modeling/">University Domain</a></li><li><a class="nav-link" data-href="/axon-framework-5-getting-started/5.4/project-structure/" href="/axon-framework-5-getting-started/5.4/project-structure/">Project Structure</a></li><li><a class="nav-link" data-href="/axon-framework-5-getting-started/5.4/implement-command-create-course/" href="/axon-framework-5-getting-started/5.4/implement-command-create-course/">Feature: Course Creation</a></li><li><a class="nav-link" data-href="/axon-framework-5-getting-started/5.4/implement-command-subscribe-student/" href="/axon-framework-5-getting-started/5.4/implement-command-subscribe-student/">Feature: Subscribe Student</a></li><li><a class="nav-link" data-href="/axon-framework-5-getting-started/5.4/configure-axon-server/" href="/axon-framework-5-getting-started/5.4/configure-axon-server/">Connecting to Axon Server</a></li><li><a class="nav-link" data-href="/axon-framework-5-getting-started/5.4/implement-stateless-event-handler/" href="/axon-framework-5-getting-started/5.4/implement-stateless-event-handler/">Feature: Send Notification When Student Subscribed</a></li><li><a class="nav-link" data-href="/axon-framework-5-getting-started/5.4/implement-stateful-event-handler/" href="/axon-framework-5-getting-started/5.4/implement-stateful-event-handler/">Feature: Send Notification To The Administrator When All Courses Are Fully Booked</a></li><li><a class="nav-link" data-href="/axon-framework-5-getting-started/5.4/implement-read-model/" href="/axon-framework-5-getting-started/5.4/implement-read-model/">Feature: Build Course Statistics Read Model (Projection)</a></li></ul></details></li></ul></section>
+<section class="nav-section"><div class="nav-section-title" role="heading" aria-level="3">Reference guides</div><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-2"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/"><span>Axon Framework</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/" href="/axon-framework-reference/5.4/">Introduction</a></li><li><details class="nav-group" data-nav-id="nav-3"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/migration/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/migration/"><span>Axon 4 to Axon 5 Upgrade</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/why-upgrade/" href="/axon-framework-reference/5.4/migration/why-upgrade/">Why Upgrade?</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/prerequisites/" href="/axon-framework-reference/5.4/migration/prerequisites/">Prerequisites</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/openrewrite-code-conversion/" href="/axon-framework-reference/5.4/migration/openrewrite-code-conversion/">OpenRewrite Code Conversion</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/solved-architecture-choices/" href="/axon-framework-reference/5.4/migration/solved-architecture-choices/">Resolved Problems</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/understanding-architecture-principles/" href="/axon-framework-reference/5.4/migration/understanding-architecture-principles/">Understanding Choices</a></li><li><details class="nav-group" data-nav-id="nav-4"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/migration/paths/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/migration/paths/"><span>Upgrade Paths</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/messages/" href="/axon-framework-reference/5.4/migration/paths/messages/">Messages</a></li><li><details class="nav-group" data-nav-id="nav-5"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/migration/paths/aggregates/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/migration/paths/aggregates/"><span>Aggregates</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/aggregates/configuration-migration/" href="/axon-framework-reference/5.4/migration/paths/aggregates/configuration-migration/">Configuration Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/aggregates/event-tagging/" href="/axon-framework-reference/5.4/migration/paths/aggregates/event-tagging/">Event tagging</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/aggregates/multi-entity-migration/" href="/axon-framework-reference/5.4/migration/paths/aggregates/multi-entity-migration/">Multi-Entity Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/aggregates/polymorphism-migration/" href="/axon-framework-reference/5.4/migration/paths/aggregates/polymorphism-migration/">Polymorphic Migration</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/projectors-event-processors/" href="/axon-framework-reference/5.4/migration/paths/projectors-event-processors/">Projectors and Event Processors</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/token-store/" href="/axon-framework-reference/5.4/migration/paths/token-store/">Token Store</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/event-store/" href="/axon-framework-reference/5.4/migration/paths/event-store/">Event Store</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/snapshotting/" href="/axon-framework-reference/5.4/migration/paths/snapshotting/"><span class="advanced-framework" title="Axoniq Framework">Snapshotting</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/sagas/" href="/axon-framework-reference/5.4/migration/paths/sagas/"><span class="advanced-framework" title="Axoniq Framework">Legacy Saga support</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/sagas-to-workflows/" href="/axon-framework-reference/5.4/migration/paths/sagas-to-workflows/">Sagas to workflows</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/test-fixtures/" href="/axon-framework-reference/5.4/migration/paths/test-fixtures/">Test Fixtures</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/configuration/" href="/axon-framework-reference/5.4/migration/paths/configuration/">Configuration Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/serializers/" href="/axon-framework-reference/5.4/migration/paths/serializers/">Serializer Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/dlq/" href="/axon-framework-reference/5.4/migration/paths/dlq/"><span class="advanced-framework" title="Axoniq Framework">Dead-Letter Queue Migration</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/interceptors/" href="/axon-framework-reference/5.4/migration/paths/interceptors/">Interceptor Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/sequencing-policies/" href="/axon-framework-reference/5.4/migration/paths/sequencing-policies/">Sequencing Policy Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/timeouts/" href="/axon-framework-reference/5.4/migration/paths/timeouts/">Timeout Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/distributed-tracing/" href="/axon-framework-reference/5.4/migration/paths/distributed-tracing/"><span class="advanced-framework" title="Axoniq Framework">Distributed Tracing</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/upcasters/" href="/axon-framework-reference/5.4/migration/paths/upcasters/"><span class="advanced-framework" title="Axoniq Framework">Upcaster Migration</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/multi-tenancy/" href="/axon-framework-reference/5.4/migration/paths/multi-tenancy/"><span class="advanced-framework" title="Axoniq Framework">Multi-Tenancy Migration</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/advanced-migration/paths/5.0-to-5.1/" href="/axon-framework-reference/5.4/advanced-migration/paths/5.0-to-5.1/">Axon Framework 5.0 to Axoniq Framework Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/advanced-migration/paths/5.2.0-to-5.2.1/" href="/axon-framework-reference/5.4/advanced-migration/paths/5.2.0-to-5.2.1/">Axoniq Framework 5.2.0 to 5.2.1 Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection-migration/migration-path/" href="/axon-framework-reference/5.4/data-protection-migration/migration-path/"><span class="advanced-framework" title="Axoniq Framework">Data Protection Module Migration</span></a></li></ul></details></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-6"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/messaging-concepts/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/messaging-concepts/"><span>Messaging Concepts</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/anatomy-message/" href="/axon-framework-reference/5.4/messaging-concepts/anatomy-message/">Anatomy of a Message</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/message-intercepting/" href="/axon-framework-reference/5.4/messaging-concepts/message-intercepting/">Message Intercepting</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/supported-parameters-annotated-handlers/" href="/axon-framework-reference/5.4/messaging-concepts/supported-parameters-annotated-handlers/">Supported Parameters for Annotated Handlers</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/message-correlation/" href="/axon-framework-reference/5.4/messaging-concepts/message-correlation/">Message Correlation</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/component-message-intercepting/" href="/axon-framework-reference/5.4/messaging-concepts/component-message-intercepting/">Component Message Intercepting</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/exception-handling/" href="/axon-framework-reference/5.4/messaging-concepts/exception-handling/">Exception Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/annotated-exception-handling/" href="/axon-framework-reference/5.4/messaging-concepts/annotated-exception-handling/">Annotated Exception Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/processing-context/" href="/axon-framework-reference/5.4/messaging-concepts/processing-context/">Processing Context</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-7"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/commands/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/commands/"><span>Commands</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/command-handlers/" href="/axon-framework-reference/5.4/commands/command-handlers/">Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/command-dispatchers/" href="/axon-framework-reference/5.4/commands/command-dispatchers/">Dispatching</a></li><li><details class="nav-group" data-nav-id="nav-8"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/commands/entities/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/commands/entities/"><span>Entities</span></a></summary><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-9"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/commands/entities/event-sourced-entity/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/commands/entities/event-sourced-entity/"><span>Event-sourced entities</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/entity-creator/" href="/axon-framework-reference/5.4/commands/entities/entity-creator/">Entity creator</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/stateful-command-handler/" href="/axon-framework-reference/5.4/commands/entities/stateful-command-handler/">Stateful command handlers</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/entity-hierarchies/" href="/axon-framework-reference/5.4/commands/entities/entity-hierarchies/">Entity hierarchies</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/entity-inheritance/" href="/axon-framework-reference/5.4/commands/entities/entity-inheritance/">Entity inheritance</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/entity-polymorphism/" href="/axon-framework-reference/5.4/commands/entities/entity-polymorphism/">Polymorphic entities</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/entity-id-resolution/" href="/axon-framework-reference/5.4/commands/entities/entity-id-resolution/">Entity identifier resolution</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/infrastructure/" href="/axon-framework-reference/5.4/commands/infrastructure/">Infrastructure</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/configuration/" href="/axon-framework-reference/5.4/commands/configuration/">Configuration</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-10"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/events/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/events/"><span>Events</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-handlers/" href="/axon-framework-reference/5.4/events/event-handlers/">Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-publishing/" href="/axon-framework-reference/5.4/events/event-publishing/">Publishing</a></li><li><details class="nav-group" data-nav-id="nav-11"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/events/event-processors/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/events/event-processors/"><span>Event Processors</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-processors/subscribing/" href="/axon-framework-reference/5.4/events/event-processors/subscribing/">Subscribing Event Processor</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-processors/streaming/" href="/axon-framework-reference/5.4/events/event-processors/streaming/">Streaming Event Processor</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/connector/persistent-streams/" href="/axon-framework-reference/5.4/connector/persistent-streams/"><span class="advanced-framework" title="Axoniq Framework">Persistent Streams</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/dead-letter-queue/" href="/axon-framework-reference/5.4/dead-letter-queue/"><span class="advanced-framework" title="Axoniq Framework">Dead-Letter Queue</span></a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-12"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/events/infrastructure/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/events/infrastructure/"><span>Infrastructure</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-store-internals/" href="/axon-framework-reference/5.4/events/event-store-internals/">Event Store Internals</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-versioning/" href="/axon-framework-reference/5.4/events/event-versioning/">Versioning</a></li><li><details class="nav-group" data-nav-id="nav-13"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/message-transformation/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/message-transformation/"><span><span class="advanced-framework" title="Axoniq Framework">Event Transformation</span></span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/message-transformation/defining-transformations/" href="/axon-framework-reference/5.4/message-transformation/defining-transformations/">Defining transformations</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/message-transformation/configuring-transformations/" href="/axon-framework-reference/5.4/message-transformation/configuring-transformations/">Configuring transformations</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/message-transformation/demo/" href="/axon-framework-reference/5.4/message-transformation/demo/">Example</a></li></ul></details></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-14"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/queries/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/queries/"><span>Queries</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/queries/query-handlers/" href="/axon-framework-reference/5.4/queries/query-handlers/">Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/queries/query-dispatchers/" href="/axon-framework-reference/5.4/queries/query-dispatchers/">Dispatching</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/queries/infrastructure/" href="/axon-framework-reference/5.4/queries/infrastructure/">Infrastructure</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/queries/configuration/" href="/axon-framework-reference/5.4/queries/configuration/">Configuration</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-15"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/workflows/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/workflows/"><span><span class="advanced-framework" title="Axoniq Framework">Workflows</span></span></a></summary><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-16"><summary class="nav-link nav-parent"><span>Primitive Steps</span></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/execute-steps/" href="/axon-framework-reference/5.4/workflows/execute-steps/">Execute Steps</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/waiting-for-events/" href="/axon-framework-reference/5.4/workflows/waiting-for-events/">Waiting for Events</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/publishing-events/" href="/axon-framework-reference/5.4/workflows/publishing-events/">Publishing Events</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/understanding-steps/" href="/axon-framework-reference/5.4/workflows/understanding-steps/">Understanding Steps</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/workflow-lifecycle/" href="/axon-framework-reference/5.4/workflows/workflow-lifecycle/">Workflow Lifecycle</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/error-handling/" href="/axon-framework-reference/5.4/workflows/error-handling/">Error Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/workflow-manager/" href="/axon-framework-reference/5.4/workflows/workflow-manager/">Workflow Manager</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/step-orchestration/" href="/axon-framework-reference/5.4/workflows/step-orchestration/">Step Orchestration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/common-patterns/" href="/axon-framework-reference/5.4/workflows/common-patterns/">Common Patterns</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/payload-and-state/" href="/axon-framework-reference/5.4/workflows/payload-and-state/">Payload &amp; State</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/configuration/" href="/axon-framework-reference/5.4/workflows/configuration/">Configuration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/testing-workflows/" href="/axon-framework-reference/5.4/workflows/testing-workflows/">Testing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows/versioning/" href="/axon-framework-reference/5.4/workflows/versioning/">Versioning</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-17"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/testing/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/testing/"><span>Testing</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/testing/basic-testing/" href="/axon-framework-reference/5.4/testing/basic-testing/">Basic Testing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/testing/matchers-and-field-filters/" href="/axon-framework-reference/5.4/testing/matchers-and-field-filters/">Matchers and Field Filters</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/testing/advanced-testing/" href="/axon-framework-reference/5.4/testing/advanced-testing/">Advanced Testing</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/conversion/" href="/axon-framework-reference/5.4/conversion/">Conversion</a></li><li><details class="nav-group" data-nav-id="nav-18"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/data-protection/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/data-protection/"><span><span class="advanced-framework" title="Axoniq Framework">Data Protection</span></span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection/installation/" href="/axon-framework-reference/5.4/data-protection/installation/">Installation</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection/annotations/" href="/axon-framework-reference/5.4/data-protection/annotations/">Annotations</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection/configuration/" href="/axon-framework-reference/5.4/data-protection/configuration/">Configuration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection/crypto-engines/" href="/axon-framework-reference/5.4/data-protection/crypto-engines/">Crypto engines</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection/java-records/" href="/axon-framework-reference/5.4/data-protection/java-records/">Java records</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection/advanced/" href="/axon-framework-reference/5.4/data-protection/advanced/">Advanced</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-19"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/multi-tenancy/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/multi-tenancy/"><span><span class="advanced-framework" title="Axoniq Framework">Multi-Tenancy</span></span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/multi-tenancy/tenant-management/" href="/axon-framework-reference/5.4/multi-tenancy/tenant-management/">Tenant management</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/multi-tenancy/tenant-sequencing/" href="/axon-framework-reference/5.4/multi-tenancy/tenant-sequencing/">Tenant sequencing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/multi-tenancy/tenant-scoped-components/" href="/axon-framework-reference/5.4/multi-tenancy/tenant-scoped-components/">Tenant-scoped components</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/multi-tenancy/tenant-command-handling/" href="/axon-framework-reference/5.4/multi-tenancy/tenant-command-handling/">Tenant-aware command processing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/multi-tenancy/tenant-event-storage/" href="/axon-framework-reference/5.4/multi-tenancy/tenant-event-storage/">Tenant-aware event storage</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/multi-tenancy/tenant-data-protection/" href="/axon-framework-reference/5.4/multi-tenancy/tenant-data-protection/">Data protection</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/multi-tenancy/tenant-event-processing/" href="/axon-framework-reference/5.4/multi-tenancy/tenant-event-processing/">Tenant-aware event processing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/multi-tenancy/tenant-dead-letter-queue/" href="/axon-framework-reference/5.4/multi-tenancy/tenant-dead-letter-queue/">Tenant-aware dead-letter queues</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/multi-tenancy/tenant-query-handling/" href="/axon-framework-reference/5.4/multi-tenancy/tenant-query-handling/">Tenant-aware query processing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/multi-tenancy/demo/" href="/axon-framework-reference/5.4/multi-tenancy/demo/">Example</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-20"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/tuning/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/tuning/"><span>Tuning</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/tuning/command-processing/" href="/axon-framework-reference/5.4/tuning/command-processing/">Command Processing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/snapshotting/" href="/axon-framework-reference/5.4/snapshotting/"><span class="advanced-framework" title="Axoniq Framework">Snapshots</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/caching/" href="/axon-framework-reference/5.4/caching/"><span class="advanced-framework" title="Axoniq Framework">Caching</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/tuning/event-processing/" href="/axon-framework-reference/5.4/tuning/event-processing/">Event Processing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/tuning/rdbms-tuning/" href="/axon-framework-reference/5.4/tuning/rdbms-tuning/">Relational Databases</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-21"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/monitoring/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/monitoring/"><span>Monitoring</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/tracing/" href="/axon-framework-reference/5.4/tracing/">Tracing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/monitoring/metrics/" href="/axon-framework-reference/5.4/monitoring/metrics/">Metrics</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/monitoring/health/" href="/axon-framework-reference/5.4/monitoring/health/">Health Indicators</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/monitoring/processors/" href="/axon-framework-reference/5.4/monitoring/processors/">Event Processor Monitoring</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/monitoring/message-tracking/" href="/axon-framework-reference/5.4/monitoring/message-tracking/">Message Tracking</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-22"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/extensions/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/extensions/"><span>Extensions</span></a></summary><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-23"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/extensions/kotlin/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/extensions/kotlin/"><span>Kotlin Extension</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/kotlin/messaging/" href="/axon-framework-reference/5.4/extensions/kotlin/messaging/">Messaging</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/kotlin/eventsourcing/" href="/axon-framework-reference/5.4/extensions/kotlin/eventsourcing/">Event Sourcing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/kotlin/testing/" href="/axon-framework-reference/5.4/extensions/kotlin/testing/">Testing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/kotlin/reflection/" href="/axon-framework-reference/5.4/extensions/kotlin/reflection/">Property Access and Nullability</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-24"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/extensions/reactor/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/extensions/reactor/"><span>Reactor Extension</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/reactor/dispatching/" href="/axon-framework-reference/5.4/extensions/reactor/dispatching/">Dispatching</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/reactor/intercepting/" href="/axon-framework-reference/5.4/extensions/reactor/intercepting/">Intercepting</a></li></ul></details></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-25"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/configuration/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/configuration/"><span>Configuration API</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/configuration/configurer/" href="/axon-framework-reference/5.4/configuration/configurer/">Application configurers</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/configuration/registries/" href="/axon-framework-reference/5.4/configuration/registries/">Component registry and lifecycle registry</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/configuration/configuration-enhancer/" href="/axon-framework-reference/5.4/configuration/configuration-enhancer/">Configuration enhancers</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/configuration/module/" href="/axon-framework-reference/5.4/configuration/module/">Modules</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/configuration/configuration/" href="/axon-framework-reference/5.4/configuration/configuration/">Configuration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/configuration/component-factory/" href="/axon-framework-reference/5.4/configuration/component-factory/">Component factories</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/configuration/spring/" href="/axon-framework-reference/5.4/configuration/spring/">Spring Boot integration</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/spring-boot-integration/" href="/axon-framework-reference/5.4/spring-boot-integration/">Spring Boot Integration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/framework-comparison/" href="/axon-framework-reference/5.4/framework-comparison/">Framework Comparison</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/modules/" href="/axon-framework-reference/5.4/modules/">Modules</a></li><li><details class="nav-group" data-nav-id="nav-26"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/release-notes/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/release-notes/"><span>Release Notes</span></a></summary><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-27"><summary class="nav-link nav-parent"><span>Axon Framework</span></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/release-notes/major-releases/" href="/axon-framework-reference/5.4/release-notes/major-releases/">Major Releases</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/release-notes/minor-releases/" href="/axon-framework-reference/5.4/release-notes/minor-releases/">Minor Releases</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-28"><summary class="nav-link nav-parent"><span>Axoniq Framework</span></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/advanced-release-notes/major-releases/" href="/axon-framework-reference/5.4/advanced-release-notes/major-releases/">Major Releases</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/advanced-release-notes/minor-releases/" href="/axon-framework-reference/5.4/advanced-release-notes/minor-releases/">Minor Releases</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-29"><summary class="nav-link nav-parent"><span>Axoniq Data Protection</span></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection-release-notes/major-releases/" href="/axon-framework-reference/5.4/data-protection-release-notes/major-releases/">Major Releases</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection-release-notes/minor-releases/" href="/axon-framework-reference/5.4/data-protection-release-notes/minor-releases/">Minor Releases</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-30"><summary class="nav-link nav-parent"><span>Axoniq Workflow Engine</span></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows-release-notes/major-releases/" href="/axon-framework-reference/5.4/workflows-release-notes/major-releases/">Major Releases</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows-release-notes/minor-releases/" href="/axon-framework-reference/5.4/workflows-release-notes/minor-releases/">Minor Releases</a></li></ul></details></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/known-issues-and-workarounds/" href="/axon-framework-reference/5.4/known-issues-and-workarounds/">Known Issues and Workarounds</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-31"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/"><span>Axon Server</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/" href="/axon-server-reference/v2026.2/">Introduction</a></li><li><details class="nav-group" data-nav-id="nav-32"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/installation/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/installation/"><span>Installation</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/installation/local-installation/" href="/axon-server-reference/v2026.2/axon-server/installation/local-installation/">Local installation</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/installation/docker-k8s/" href="/axon-server-reference/v2026.2/axon-server/installation/docker-k8s/">Docker / K8s</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-33"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/administration/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/administration/"><span>Administration</span></a></summary><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-34"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/administration/admin-configuration/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/administration/admin-configuration/"><span>Configuration</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/admin-configuration/configuration/" href="/axon-server-reference/v2026.2/axon-server/administration/admin-configuration/configuration/">System properties</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/admin-configuration/command-line-interface/" href="/axon-server-reference/v2026.2/axon-server/administration/admin-configuration/command-line-interface/">Command Line Interface</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/admin-configuration/rest-api/" href="/axon-server-reference/v2026.2/axon-server/administration/admin-configuration/rest-api/">REST API</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/admin-configuration/grpc-api/" href="/axon-server-reference/v2026.2/axon-server/administration/admin-configuration/grpc-api/">gRPC API</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/licensing/" href="/axon-server-reference/v2026.2/axon-server/administration/licensing/">Licensing</a></li><li><details class="nav-group" data-nav-id="nav-35"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/"><span>Monitoring</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/actuator-endpoints/" href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/actuator-endpoints/">Actuator Endpoints</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/axon-server-metrics/" href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/axon-server-metrics/">Axon Server Metrics</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/grpc-metrics/" href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/grpc-metrics/">gRPC Metrics</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/heartbeat-monitoring/" href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/heartbeat-monitoring/">Heartbeat Monitoring</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/diagnostics/" href="/axon-server-reference/v2026.2/axon-server/administration/monitoring/diagnostics/">Diagnostics</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/multi-context/" href="/axon-server-reference/v2026.2/axon-server/administration/multi-context/">Multi-Context</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/tiered-storage/" href="/axon-server-reference/v2026.2/axon-server/administration/tiered-storage/">Tiered Storage</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/event-transformation/" href="/axon-server-reference/v2026.2/axon-server/administration/event-transformation/">Persistent Event Transformation</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/tagging/" href="/axon-server-reference/v2026.2/axon-server/administration/tagging/">Tagging</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/backups/" href="/axon-server-reference/v2026.2/axon-server/administration/backups/">Backups</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/recovery/" href="/axon-server-reference/v2026.2/axon-server/administration/recovery/">Recovery</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/plugins/" href="/axon-server-reference/v2026.2/axon-server/administration/plugins/">Axon Server Plugins</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/persistent-streams/" href="/axon-server-reference/v2026.2/axon-server/administration/persistent-streams/">Persistent Streams</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/insights/" href="/axon-server-reference/v2026.2/axon-server/administration/insights/">Axoniq Insights</a></li><li><details class="nav-group" data-nav-id="nav-36"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/administration/logging/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/administration/logging/"><span>Logging</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/logging/logging-format/" href="/axon-server-reference/v2026.2/axon-server/administration/logging/logging-format/">Logging Format</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/administration/error-codes/" href="/axon-server-reference/v2026.2/axon-server/administration/error-codes/">Error Codes</a></li><li><details class="nav-group" data-nav-id="nav-37"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/administration/integration/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/administration/integration/"><span>Integrations</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/openapi/integration-api/" href="/axon-server-reference/v2026.2/openapi/integration-api/">Axon Server Integration HTTP API</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/openapi/integration-outbound-api/" href="/axon-server-reference/v2026.2/openapi/integration-outbound-api/">Axon Server Outbound HTTP API</a></li></ul></details></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-38"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/clustering/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/clustering/"><span>Clustering</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/clustering/cluster-basics/" href="/axon-server-reference/v2026.2/axon-server/clustering/cluster-basics/">Cluster Basics</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/clustering/node-roles/" href="/axon-server-reference/v2026.2/axon-server/clustering/node-roles/">Node Roles</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/clustering/replication-groups/" href="/axon-server-reference/v2026.2/axon-server/clustering/replication-groups/">Replication Groups</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/clustering/replication-logs/" href="/axon-server-reference/v2026.2/axon-server/clustering/replication-logs/">Replication Logs</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-39"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/security/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/security/"><span>Security</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/security/ssl/" href="/axon-server-reference/v2026.2/axon-server/security/ssl/">SSL</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/security/access-control-ee/" href="/axon-server-reference/v2026.2/axon-server/security/access-control-ee/">Access Control for Axon Server</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/security/access-control-clients/" href="/axon-server-reference/v2026.2/axon-server/security/access-control-clients/">Security for Axon Framework Client Applications</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/security/access-control-cli/" href="/axon-server-reference/v2026.2/axon-server/security/access-control-cli/">Access Control and the CLI</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/security/access-control-api/" href="/axon-server-reference/v2026.2/axon-server/security/access-control-api/">Access Control on the REST and gRPC APIs</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/security/access-control-ldap/" href="/axon-server-reference/v2026.2/axon-server/security/access-control-ldap/">LDAP Authentication</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/security/access-control-oauth2/" href="/axon-server-reference/v2026.2/axon-server/security/access-control-oauth2/">OAuth2 Authentication</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-40"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/performance/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/performance/"><span>Performance</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/performance/tuning-event-processing/" href="/axon-server-reference/v2026.2/axon-server/performance/tuning-event-processing/">Event Segments</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/performance/flow-control/" href="/axon-server-reference/v2026.2/axon-server/performance/flow-control/">Flow Control</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-41"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/migration/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/migration/"><span>Migration</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/migration/non-axon-server-to-axon-server/" href="/axon-server-reference/v2026.2/axon-server/migration/non-axon-server-to-axon-server/">Non-Axon Server to Axon Server</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-42"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/axon-server/architecture/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/axon-server/architecture/"><span>Architecture</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/architecture/config-database/" href="/axon-server-reference/v2026.2/axon-server/architecture/config-database/">Config Database</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/axon-server/troubleshooting/" href="/axon-server-reference/v2026.2/axon-server/troubleshooting/">Troubleshooting</a></li><li><details class="nav-group" data-nav-id="nav-43"><summary class="nav-link nav-parent" data-href="/axon-server-reference/v2026.2/release-notes/"><a class="nav-parent-link" href="/axon-server-reference/v2026.2/release-notes/"><span>Release Notes</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/rn-as-major-releases/" href="/axon-server-reference/v2026.2/rn-as-major-releases/">Major Releases</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/rn-as-minor-releases/" href="/axon-server-reference/v2026.2/rn-as-minor-releases/">Patch Releases</a></li><li><a class="nav-link" data-href="/axon-server-reference/v2026.2/known-vulnerabilities/" href="/axon-server-reference/v2026.2/known-vulnerabilities/">Known Vulnerabilities in Third-Party Dependencies</a></li></ul></details></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-44"><summary class="nav-link nav-parent" data-href="/axoniq-platform-reference/"><a class="nav-parent-link" href="/axoniq-platform-reference/"><span>Axoniq Platform</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axoniq-platform-reference/" href="/axoniq-platform-reference/">Introduction</a></li><li><details class="nav-group" data-nav-id="nav-45"><summary class="nav-link nav-parent" data-href="/axoniq-platform-reference/features/"><a class="nav-parent-link" href="/axoniq-platform-reference/features/"><span>Features</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axoniq-platform-reference/features/metrics/" href="/axoniq-platform-reference/features/metrics/">Framework Metrics</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/features/management/" href="/axoniq-platform-reference/features/management/">Processor Management</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/features/dlq/" href="/axoniq-platform-reference/features/dlq/">Dead-Letter Queues</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/features/workflows/" href="/axoniq-platform-reference/features/workflows/">Workflows</a></li><li><details class="nav-group" data-nav-id="nav-46"><summary class="nav-link nav-parent" data-href="/axoniq-platform-reference/features/automatic-clustering/"><a class="nav-parent-link" href="/axoniq-platform-reference/features/automatic-clustering/"><span>Automatic Clustering</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axoniq-platform-reference/features/cluster-node-lifecycle/" href="/axoniq-platform-reference/features/cluster-node-lifecycle/">Node Restarts and Replacement</a></li></ul></details></li><li><a class="nav-link" data-href="/axoniq-platform-reference/features/development-agent/" href="/axoniq-platform-reference/features/development-agent/">Development Agent</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-47"><summary class="nav-link nav-parent" data-href="/axoniq-platform-reference/monitoring/"><a class="nav-parent-link" href="/axoniq-platform-reference/monitoring/"><span>Monitoring</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axoniq-platform-reference/monitoring/inbox/" href="/axoniq-platform-reference/monitoring/inbox/">Inbox</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/monitoring/alert-rules/" href="/axoniq-platform-reference/monitoring/alert-rules/">Alert Rules</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/monitoring/exceptions/" href="/axoniq-platform-reference/monitoring/exceptions/">Exceptions</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/monitoring/how-alerts-work/" href="/axoniq-platform-reference/monitoring/how-alerts-work/">How Alerts Are Evaluated</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/monitoring/integrations/" href="/axoniq-platform-reference/monitoring/integrations/">Integrations</a></li><li><details class="nav-group" data-nav-id="nav-48"><summary class="nav-link nav-parent"><span>Reference</span></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axoniq-platform-reference/monitoring/default-rules/" href="/axoniq-platform-reference/monitoring/default-rules/">Default Rules</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/monitoring/subjects-and-metrics/" href="/axoniq-platform-reference/monitoring/subjects-and-metrics/">Subjects and Metrics</a></li></ul></details></li><li><a class="nav-link" data-href="/axoniq-platform-reference/monitoring/whats-changed/" href="/axoniq-platform-reference/monitoring/whats-changed/">What Changed From the Previous Monitoring</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-49"><summary class="nav-link nav-parent" data-href="/axoniq-platform-reference/environments/"><a class="nav-parent-link" href="/axoniq-platform-reference/environments/"><span>Workspaces and Environments</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axoniq-platform-reference/environments/roles/" href="/axoniq-platform-reference/environments/roles/">Axoniq Platform Roles</a></li></ul></details></li><li><a class="nav-link" data-href="/axoniq-platform-reference/subscriptions/" href="/axoniq-platform-reference/subscriptions/">Subscriptions</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/billing/" href="/axoniq-platform-reference/billing/">Billing</a></li><li><details class="nav-group" data-nav-id="nav-50"><summary class="nav-link nav-parent" data-href="/axoniq-platform-reference/licensing/"><a class="nav-parent-link" href="/axoniq-platform-reference/licensing/"><span>Licensing</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axoniq-platform-reference/licensing/license-sources/" href="/axoniq-platform-reference/licensing/license-sources/">License Sources</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/licensing/offline-licenses/" href="/axoniq-platform-reference/licensing/offline-licenses/">Running Without a Platform Connection</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/licensing/rotation-and-expiry/" href="/axoniq-platform-reference/licensing/rotation-and-expiry/">Rotation and Expiry</a></li></ul></details></li><li><a class="nav-link" data-href="/axoniq-platform-reference/authentication/" href="/axoniq-platform-reference/authentication/">Authentication</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/rest-api/" href="/axoniq-platform-reference/rest-api/">REST API</a></li><li><details class="nav-group" data-nav-id="nav-51"><summary class="nav-link nav-parent" data-href="/axoniq-platform-reference/connectors/"><a class="nav-parent-link" href="/axoniq-platform-reference/connectors/"><span>Clients and Connectors</span></a></summary><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-52"><summary class="nav-link nav-parent" data-href="/axoniq-platform-reference/connectors/axon-framework/"><a class="nav-parent-link" href="/axoniq-platform-reference/connectors/axon-framework/"><span>Axon Framework</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axoniq-platform-reference/connectors/axon-framework-metrics/" href="/axoniq-platform-reference/connectors/axon-framework-metrics/">Metric Collection</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/connectors/axon-framework-operations/" href="/axoniq-platform-reference/connectors/axon-framework-operations/">Operations</a></li></ul></details></li><li><a class="nav-link" data-href="/axoniq-platform-reference/connectors/axon-server/" href="/axoniq-platform-reference/connectors/axon-server/">Axon Server</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/connectors/access-tokens/" href="/axoniq-platform-reference/connectors/access-tokens/">Access Tokens</a></li><li><a class="nav-link" data-href="/axoniq-platform-reference/connectors/lts-repository/" href="/axoniq-platform-reference/connectors/lts-repository/">Axon Framework 4 LTS Repository</a></li></ul></details></li></ul></details></li></ul></section>
+<section class="nav-section"><div class="nav-section-title" role="heading" aria-level="3">Core concepts</div><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-53"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/messaging-concepts/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/messaging-concepts/"><span>Messaging Concepts</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/anatomy-message/" href="/axon-framework-reference/5.4/messaging-concepts/anatomy-message/">Anatomy of a Message</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/message-intercepting/" href="/axon-framework-reference/5.4/messaging-concepts/message-intercepting/">Message Intercepting</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/supported-parameters-annotated-handlers/" href="/axon-framework-reference/5.4/messaging-concepts/supported-parameters-annotated-handlers/">Supported Parameters for Annotated Handlers</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/message-correlation/" href="/axon-framework-reference/5.4/messaging-concepts/message-correlation/">Message Correlation</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/component-message-intercepting/" href="/axon-framework-reference/5.4/messaging-concepts/component-message-intercepting/">Component Message Intercepting</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/exception-handling/" href="/axon-framework-reference/5.4/messaging-concepts/exception-handling/">Exception Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/annotated-exception-handling/" href="/axon-framework-reference/5.4/messaging-concepts/annotated-exception-handling/">Annotated Exception Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/messaging-concepts/processing-context/" href="/axon-framework-reference/5.4/messaging-concepts/processing-context/">Processing Context</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-54"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/commands/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/commands/"><span>Commands</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/command-handlers/" href="/axon-framework-reference/5.4/commands/command-handlers/">Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/command-dispatchers/" href="/axon-framework-reference/5.4/commands/command-dispatchers/">Dispatching</a></li><li><details class="nav-group" data-nav-id="nav-55"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/commands/entities/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/commands/entities/"><span>Entities</span></a></summary><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-56"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/commands/entities/event-sourced-entity/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/commands/entities/event-sourced-entity/"><span>Event-sourced entities</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/entity-creator/" href="/axon-framework-reference/5.4/commands/entities/entity-creator/">Entity creator</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/stateful-command-handler/" href="/axon-framework-reference/5.4/commands/entities/stateful-command-handler/">Stateful command handlers</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/entity-hierarchies/" href="/axon-framework-reference/5.4/commands/entities/entity-hierarchies/">Entity hierarchies</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/entity-inheritance/" href="/axon-framework-reference/5.4/commands/entities/entity-inheritance/">Entity inheritance</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/entity-polymorphism/" href="/axon-framework-reference/5.4/commands/entities/entity-polymorphism/">Polymorphic entities</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/entities/entity-id-resolution/" href="/axon-framework-reference/5.4/commands/entities/entity-id-resolution/">Entity identifier resolution</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/infrastructure/" href="/axon-framework-reference/5.4/commands/infrastructure/">Infrastructure</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/commands/configuration/" href="/axon-framework-reference/5.4/commands/configuration/">Configuration</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-57"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/events/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/events/"><span>Events</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-handlers/" href="/axon-framework-reference/5.4/events/event-handlers/">Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-publishing/" href="/axon-framework-reference/5.4/events/event-publishing/">Publishing</a></li><li><details class="nav-group" data-nav-id="nav-58"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/events/event-processors/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/events/event-processors/"><span>Event Processors</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-processors/subscribing/" href="/axon-framework-reference/5.4/events/event-processors/subscribing/">Subscribing Event Processor</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-processors/streaming/" href="/axon-framework-reference/5.4/events/event-processors/streaming/">Streaming Event Processor</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/connector/persistent-streams/" href="/axon-framework-reference/5.4/connector/persistent-streams/"><span class="advanced-framework" title="Axoniq Framework">Persistent Streams</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/dead-letter-queue/" href="/axon-framework-reference/5.4/dead-letter-queue/"><span class="advanced-framework" title="Axoniq Framework">Dead-Letter Queue</span></a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-59"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/events/infrastructure/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/events/infrastructure/"><span>Infrastructure</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-store-internals/" href="/axon-framework-reference/5.4/events/event-store-internals/">Event Store Internals</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/events/event-versioning/" href="/axon-framework-reference/5.4/events/event-versioning/">Versioning</a></li><li><details class="nav-group" data-nav-id="nav-60"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/message-transformation/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/message-transformation/"><span><span class="advanced-framework" title="Axoniq Framework">Event Transformation</span></span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/message-transformation/defining-transformations/" href="/axon-framework-reference/5.4/message-transformation/defining-transformations/">Defining transformations</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/message-transformation/configuring-transformations/" href="/axon-framework-reference/5.4/message-transformation/configuring-transformations/">Configuring transformations</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/message-transformation/demo/" href="/axon-framework-reference/5.4/message-transformation/demo/">Example</a></li></ul></details></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-61"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/queries/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/queries/"><span>Queries</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/queries/query-handlers/" href="/axon-framework-reference/5.4/queries/query-handlers/">Handling</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/queries/query-dispatchers/" href="/axon-framework-reference/5.4/queries/query-dispatchers/">Dispatching</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/queries/infrastructure/" href="/axon-framework-reference/5.4/queries/infrastructure/">Infrastructure</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/queries/configuration/" href="/axon-framework-reference/5.4/queries/configuration/">Configuration</a></li></ul></details></li></ul></section>
+<section class="nav-section"><div class="nav-section-title" role="heading" aria-level="3">Operations</div><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-62"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/testing/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/testing/"><span>Testing</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/testing/basic-testing/" href="/axon-framework-reference/5.4/testing/basic-testing/">Basic Testing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/testing/matchers-and-field-filters/" href="/axon-framework-reference/5.4/testing/matchers-and-field-filters/">Matchers and Field Filters</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/testing/advanced-testing/" href="/axon-framework-reference/5.4/testing/advanced-testing/">Advanced Testing</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/conversion/" href="/axon-framework-reference/5.4/conversion/">Conversion</a></li><li><details class="nav-group" data-nav-id="nav-63"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/tuning/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/tuning/"><span>Tuning</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/tuning/command-processing/" href="/axon-framework-reference/5.4/tuning/command-processing/">Command Processing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/snapshotting/" href="/axon-framework-reference/5.4/snapshotting/"><span class="advanced-framework" title="Axoniq Framework">Snapshots</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/caching/" href="/axon-framework-reference/5.4/caching/"><span class="advanced-framework" title="Axoniq Framework">Caching</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/tuning/event-processing/" href="/axon-framework-reference/5.4/tuning/event-processing/">Event Processing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/tuning/rdbms-tuning/" href="/axon-framework-reference/5.4/tuning/rdbms-tuning/">Relational Databases</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-64"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/monitoring/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/monitoring/"><span>Monitoring</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/tracing/" href="/axon-framework-reference/5.4/tracing/">Tracing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/monitoring/metrics/" href="/axon-framework-reference/5.4/monitoring/metrics/">Metrics</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/monitoring/health/" href="/axon-framework-reference/5.4/monitoring/health/">Health Indicators</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/monitoring/processors/" href="/axon-framework-reference/5.4/monitoring/processors/">Event Processor Monitoring</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/monitoring/message-tracking/" href="/axon-framework-reference/5.4/monitoring/message-tracking/">Message Tracking</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-65"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/extensions/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/extensions/"><span>Extensions</span></a></summary><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-66"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/extensions/kotlin/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/extensions/kotlin/"><span>Kotlin Extension</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/kotlin/messaging/" href="/axon-framework-reference/5.4/extensions/kotlin/messaging/">Messaging</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/kotlin/eventsourcing/" href="/axon-framework-reference/5.4/extensions/kotlin/eventsourcing/">Event Sourcing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/kotlin/testing/" href="/axon-framework-reference/5.4/extensions/kotlin/testing/">Testing</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/kotlin/reflection/" href="/axon-framework-reference/5.4/extensions/kotlin/reflection/">Property Access and Nullability</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-67"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/extensions/reactor/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/extensions/reactor/"><span>Reactor Extension</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/reactor/dispatching/" href="/axon-framework-reference/5.4/extensions/reactor/dispatching/">Dispatching</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/extensions/reactor/intercepting/" href="/axon-framework-reference/5.4/extensions/reactor/intercepting/">Intercepting</a></li></ul></details></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/spring-boot-integration/" href="/axon-framework-reference/5.4/spring-boot-integration/">Spring Boot Integration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/modules/" href="/axon-framework-reference/5.4/modules/">Modules</a></li></ul></section>
+<section class="nav-section"><div class="nav-section-title" role="heading" aria-level="3">Migration (AF4 → AF5)</div><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-68"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/migration/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/migration/"><span>Axon 4 to Axon 5 Upgrade</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/why-upgrade/" href="/axon-framework-reference/5.4/migration/why-upgrade/">Why Upgrade?</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/prerequisites/" href="/axon-framework-reference/5.4/migration/prerequisites/">Prerequisites</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/openrewrite-code-conversion/" href="/axon-framework-reference/5.4/migration/openrewrite-code-conversion/">OpenRewrite Code Conversion</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/solved-architecture-choices/" href="/axon-framework-reference/5.4/migration/solved-architecture-choices/">Resolved Problems</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/understanding-architecture-principles/" href="/axon-framework-reference/5.4/migration/understanding-architecture-principles/">Understanding Choices</a></li><li><details class="nav-group" data-nav-id="nav-69"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/migration/paths/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/migration/paths/"><span>Upgrade Paths</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/messages/" href="/axon-framework-reference/5.4/migration/paths/messages/">Messages</a></li><li><details class="nav-group" data-nav-id="nav-70"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/migration/paths/aggregates/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/migration/paths/aggregates/"><span>Aggregates</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/aggregates/configuration-migration/" href="/axon-framework-reference/5.4/migration/paths/aggregates/configuration-migration/">Configuration Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/aggregates/event-tagging/" href="/axon-framework-reference/5.4/migration/paths/aggregates/event-tagging/">Event tagging</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/aggregates/multi-entity-migration/" href="/axon-framework-reference/5.4/migration/paths/aggregates/multi-entity-migration/">Multi-Entity Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/aggregates/polymorphism-migration/" href="/axon-framework-reference/5.4/migration/paths/aggregates/polymorphism-migration/">Polymorphic Migration</a></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/projectors-event-processors/" href="/axon-framework-reference/5.4/migration/paths/projectors-event-processors/">Projectors and Event Processors</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/token-store/" href="/axon-framework-reference/5.4/migration/paths/token-store/">Token Store</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/event-store/" href="/axon-framework-reference/5.4/migration/paths/event-store/">Event Store</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/snapshotting/" href="/axon-framework-reference/5.4/migration/paths/snapshotting/"><span class="advanced-framework" title="Axoniq Framework">Snapshotting</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/sagas/" href="/axon-framework-reference/5.4/migration/paths/sagas/"><span class="advanced-framework" title="Axoniq Framework">Legacy Saga support</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/sagas-to-workflows/" href="/axon-framework-reference/5.4/migration/paths/sagas-to-workflows/">Sagas to workflows</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/test-fixtures/" href="/axon-framework-reference/5.4/migration/paths/test-fixtures/">Test Fixtures</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/configuration/" href="/axon-framework-reference/5.4/migration/paths/configuration/">Configuration Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/serializers/" href="/axon-framework-reference/5.4/migration/paths/serializers/">Serializer Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/dlq/" href="/axon-framework-reference/5.4/migration/paths/dlq/"><span class="advanced-framework" title="Axoniq Framework">Dead-Letter Queue Migration</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/interceptors/" href="/axon-framework-reference/5.4/migration/paths/interceptors/">Interceptor Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/sequencing-policies/" href="/axon-framework-reference/5.4/migration/paths/sequencing-policies/">Sequencing Policy Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/timeouts/" href="/axon-framework-reference/5.4/migration/paths/timeouts/">Timeout Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/distributed-tracing/" href="/axon-framework-reference/5.4/migration/paths/distributed-tracing/"><span class="advanced-framework" title="Axoniq Framework">Distributed Tracing</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/upcasters/" href="/axon-framework-reference/5.4/migration/paths/upcasters/"><span class="advanced-framework" title="Axoniq Framework">Upcaster Migration</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/migration/paths/multi-tenancy/" href="/axon-framework-reference/5.4/migration/paths/multi-tenancy/"><span class="advanced-framework" title="Axoniq Framework">Multi-Tenancy Migration</span></a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/advanced-migration/paths/5.0-to-5.1/" href="/axon-framework-reference/5.4/advanced-migration/paths/5.0-to-5.1/">Axon Framework 5.0 to Axoniq Framework Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/advanced-migration/paths/5.2.0-to-5.2.1/" href="/axon-framework-reference/5.4/advanced-migration/paths/5.2.0-to-5.2.1/">Axoniq Framework 5.2.0 to 5.2.1 Migration</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection-migration/migration-path/" href="/axon-framework-reference/5.4/data-protection-migration/migration-path/"><span class="advanced-framework" title="Axoniq Framework">Data Protection Module Migration</span></a></li></ul></details></li></ul></details></li></ul></section>
+<section class="nav-section"><div class="nav-section-title" role="heading" aria-level="3">Guides</div><ul class="nav-tree"><li><a class="nav-link" data-href="/message-scheduling-guide/5.4/" href="/message-scheduling-guide/5.4/">Message Scheduling</a></li><li><a class="nav-link" data-href="/saga-guide/5.4/" href="/saga-guide/5.4/">Long-running processes</a></li><li><a class="nav-link" data-href="/saga-guide/5.4/bike-rental-event-model/" href="/saga-guide/5.4/bike-rental-event-model/">Bike rental event model</a></li><li><a class="nav-link" data-href="/saga-guide/5.4/choosing-an-approach/" href="/saga-guide/5.4/choosing-an-approach/">Choosing an approach</a></li><li><a class="nav-link" data-href="/saga-guide/5.4/workflows/" href="/saga-guide/5.4/workflows/"><span class="advanced-framework" title="Axoniq Framework">Workflows</span></a></li><li><a class="nav-link" data-href="/saga-guide/5.4/vertical-slices/" href="/saga-guide/5.4/vertical-slices/">Vertical slices</a></li><li><a class="nav-link" data-href="/saga-guide/5.4/state-in-a-repository/" href="/saga-guide/5.4/state-in-a-repository/">State in a repository</a></li><li><a class="nav-link" data-href="/saga-guide/5.4/state-from-context-events/" href="/saga-guide/5.4/state-from-context-events/">State from context events</a></li><li><a class="nav-link" data-href="/saga-guide/5.4/state-from-process-events/" href="/saga-guide/5.4/state-from-process-events/">State from process events</a></li><li><a class="nav-link" data-href="/saga-guide/5.4/testing/" href="/saga-guide/5.4/testing/">Testing</a></li><li><a class="nav-link" data-href="/saga-guide/5.4/deadlines/" href="/saga-guide/5.4/deadlines/">Deadlines</a></li><li><a class="nav-link" data-href="/identifier-generation-guide/5.4/" href="/identifier-generation-guide/5.4/">Identifier Generation</a></li><li><a class="nav-link" data-href="/message-handler-customization-guide/5.4/parameter-resolvers/" href="/message-handler-customization-guide/5.4/parameter-resolvers/">Parameter Resolvers</a></li><li><a class="nav-link" data-href="/message-handler-customization-guide/5.4/handler-enhancers/" href="/message-handler-customization-guide/5.4/handler-enhancers/">Handler Enhancers</a></li><li><a class="nav-link" data-href="/meta-annotations-guide/5.4/" href="/meta-annotations-guide/5.4/">Meta Annotations</a></li></ul></section>
+<section class="nav-section"><div class="nav-section-title" role="heading" aria-level="3">Extensions</div><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-71"><summary class="nav-link nav-parent" data-href="/amqp-extension-reference/4.12/"><a class="nav-parent-link" href="/amqp-extension-reference/4.12/"><span>Spring AMQP Reference</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/amqp-extension-reference/4.12/" href="/amqp-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/amqp-extension-reference/4.12/forwarding/" href="/amqp-extension-reference/4.12/forwarding/">Forwarding events to an AMQP exchange</a></li><li><a class="nav-link" data-href="/amqp-extension-reference/4.12/reading/" href="/amqp-extension-reference/4.12/reading/">Reading events from an AMQP Queue</a></li><li><a class="nav-link" data-href="/amqp-extension-reference/4.12/release-notes/" href="/amqp-extension-reference/4.12/release-notes/">Release notes</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-72"><summary class="nav-link nav-parent" data-href="/jgroups-extension-reference/4.12/"><a class="nav-parent-link" href="/jgroups-extension-reference/4.12/"><span>JGroups Extension Reference</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/jgroups-extension-reference/4.12/" href="/jgroups-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/jgroups-extension-reference/4.12/springboot-config/" href="/jgroups-extension-reference/4.12/springboot-config/">Configuration in SpringBoot</a></li><li><a class="nav-link" data-href="/jgroups-extension-reference/4.12/release-notes/" href="/jgroups-extension-reference/4.12/release-notes/">Release notes</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-73"><summary class="nav-link nav-parent" data-href="/jobrunr-pro-extension-reference/4.12/"><a class="nav-parent-link" href="/jobrunr-pro-extension-reference/4.12/"><span>JobRunr Pro Extension Reference</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/jobrunr-pro-extension-reference/4.12/" href="/jobrunr-pro-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/jobrunr-pro-extension-reference/4.12/release-notes/" href="/jobrunr-pro-extension-reference/4.12/release-notes/">Release Notes</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-74"><summary class="nav-link nav-parent" data-href="/kafka-extension-reference/4.12/"><a class="nav-parent-link" href="/kafka-extension-reference/4.12/"><span>Kafka Extension Reference</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/kafka-extension-reference/4.12/" href="/kafka-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/kafka-extension-reference/4.12/publishing/" href="/kafka-extension-reference/4.12/publishing/">Publishing Events to Kafka</a></li><li><a class="nav-link" data-href="/kafka-extension-reference/4.12/consuming/" href="/kafka-extension-reference/4.12/consuming/">Consuming Events From Kafka</a></li><li><a class="nav-link" data-href="/kafka-extension-reference/4.12/message-format/" href="/kafka-extension-reference/4.12/message-format/">Customizing Event Message Format</a></li><li><a class="nav-link" data-href="/kafka-extension-reference/4.12/springboot-configuration/" href="/kafka-extension-reference/4.12/springboot-configuration/">Configuration in SpringBoot</a></li><li><a class="nav-link" data-href="/kafka-extension-reference/4.12/release-notes/" href="/kafka-extension-reference/4.12/release-notes/">Release notes</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-75"><summary class="nav-link nav-parent" data-href="/kotlin-extension-reference/4.12/"><a class="nav-parent-link" href="/kotlin-extension-reference/4.12/"><span>Kotlin Extension Reference</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/kotlin-extension-reference/4.12/" href="/kotlin-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/kotlin-extension-reference/4.12/commands/" href="/kotlin-extension-reference/4.12/commands/">Commands</a></li><li><a class="nav-link" data-href="/kotlin-extension-reference/4.12/events/" href="/kotlin-extension-reference/4.12/events/">Events</a></li><li><a class="nav-link" data-href="/kotlin-extension-reference/4.12/queries/" href="/kotlin-extension-reference/4.12/queries/">Queries</a></li><li><a class="nav-link" data-href="/kotlin-extension-reference/4.12/release-notes/" href="/kotlin-extension-reference/4.12/release-notes/">Release notes</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-76"><summary class="nav-link nav-parent" data-href="/mongodb-extension-reference/4.12/"><a class="nav-parent-link" href="/mongodb-extension-reference/4.12/"><span>MongoDB Extension Reference</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/mongodb-extension-reference/4.12/" href="/mongodb-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/mongodb-extension-reference/4.12/spring-config/" href="/mongodb-extension-reference/4.12/spring-config/">Configuration of the Event Store with Spring</a></li><li><a class="nav-link" data-href="/mongodb-extension-reference/4.12/springboot-config/" href="/mongodb-extension-reference/4.12/springboot-config/">Configuration in SpringBoot</a></li><li><a class="nav-link" data-href="/mongodb-extension-reference/4.12/dlq-spring-config/" href="/mongodb-extension-reference/4.12/dlq-spring-config/">Configuration of the MongoDB Dead-Letter Queue with Spring</a></li><li><a class="nav-link" data-href="/mongodb-extension-reference/4.12/release-notes/" href="/mongodb-extension-reference/4.12/release-notes/">Release notes</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-77"><summary class="nav-link nav-parent" data-href="/multitenancy-extension-reference/4.12/"><a class="nav-parent-link" href="/multitenancy-extension-reference/4.12/"><span>Multitenancy Extension Reference</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/multitenancy-extension-reference/4.12/" href="/multitenancy-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/multitenancy-extension-reference/4.12/configuration/" href="/multitenancy-extension-reference/4.12/configuration/">Configuration</a></li><li><a class="nav-link" data-href="/multitenancy-extension-reference/4.12/multi-tenant-components/" href="/multitenancy-extension-reference/4.12/multi-tenant-components/">Supported Multi-Tenant Components</a></li><li><a class="nav-link" data-href="/multitenancy-extension-reference/4.12/disable/" href="/multitenancy-extension-reference/4.12/disable/">Disable Extension</a></li><li><a class="nav-link" data-href="/multitenancy-extension-reference/4.12/release-notes/" href="/multitenancy-extension-reference/4.12/release-notes/">Release notes</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-78"><summary class="nav-link nav-parent" data-href="/reactor-extension-reference/4.12/"><a class="nav-parent-link" href="/reactor-extension-reference/4.12/"><span>Reactor Extension Reference</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/reactor-extension-reference/4.12/" href="/reactor-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/reactor-extension-reference/4.12/reactor-gateways/" href="/reactor-extension-reference/4.12/reactor-gateways/">Reactor Gateways</a></li><li><a class="nav-link" data-href="/reactor-extension-reference/4.12/release-notes/" href="/reactor-extension-reference/4.12/release-notes/">Release notes</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-79"><summary class="nav-link nav-parent" data-href="/spring-aot-extension-reference/4.12/"><a class="nav-parent-link" href="/spring-aot-extension-reference/4.12/"><span>Spring AOT Extension Guide</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/spring-aot-extension-reference/4.12/" href="/spring-aot-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/spring-aot-extension-reference/4.12/compile-to-native/" href="/spring-aot-extension-reference/4.12/compile-to-native/">Compiling to Native</a></li><li><a class="nav-link" data-href="/spring-aot-extension-reference/4.12/performance/" href="/spring-aot-extension-reference/4.12/performance/">Performance Tips</a></li><li><a class="nav-link" data-href="/spring-aot-extension-reference/4.12/release-notes/" href="/spring-aot-extension-reference/4.12/release-notes/">Release notes</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-80"><summary class="nav-link nav-parent" data-href="/spring-cloud-extension-reference/4.12/"><a class="nav-parent-link" href="/spring-cloud-extension-reference/4.12/"><span>Spring Cloud Extension Guide</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/spring-cloud-extension-reference/4.12/" href="/spring-cloud-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/spring-cloud-extension-reference/4.12/command-routes/" href="/spring-cloud-extension-reference/4.12/command-routes/">Discovering Command Routes</a></li><li><a class="nav-link" data-href="/spring-cloud-extension-reference/4.12/internode-commands/" href="/spring-cloud-extension-reference/4.12/internode-commands/">Sending Commands between Nodes</a></li><li><a class="nav-link" data-href="/spring-cloud-extension-reference/4.12/config/" href="/spring-cloud-extension-reference/4.12/config/">Configuring This Extension</a></li><li><a class="nav-link" data-href="/spring-cloud-extension-reference/4.12/release-notes/" href="/spring-cloud-extension-reference/4.12/release-notes/">Release notes</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-81"><summary class="nav-link nav-parent" data-href="/tracing-extension-reference/4.12/"><a class="nav-parent-link" href="/tracing-extension-reference/4.12/"><span>Tracing Extension Guide</span></a></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/tracing-extension-reference/4.12/" href="/tracing-extension-reference/4.12/">Introduction</a></li><li><a class="nav-link" data-href="/tracing-extension-reference/4.12/config/" href="/tracing-extension-reference/4.12/config/">Configuring the Extension</a></li><li><a class="nav-link" data-href="/tracing-extension-reference/4.12/release-notes/" href="/tracing-extension-reference/4.12/release-notes/">Release notes</a></li></ul></details></li></ul></section>
+<section class="nav-section"><div class="nav-section-title" role="heading" aria-level="3">Release notes</div><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-82"><summary class="nav-link nav-parent" data-href="/axon-framework-reference/5.4/release-notes/"><a class="nav-parent-link" href="/axon-framework-reference/5.4/release-notes/"><span>Release Notes</span></a></summary><ul class="nav-tree"><li><details class="nav-group" data-nav-id="nav-83"><summary class="nav-link nav-parent"><span>Axon Framework</span></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/release-notes/major-releases/" href="/axon-framework-reference/5.4/release-notes/major-releases/">Major Releases</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/release-notes/minor-releases/" href="/axon-framework-reference/5.4/release-notes/minor-releases/">Minor Releases</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-84"><summary class="nav-link nav-parent"><span>Axoniq Framework</span></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/advanced-release-notes/major-releases/" href="/axon-framework-reference/5.4/advanced-release-notes/major-releases/">Major Releases</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/advanced-release-notes/minor-releases/" href="/axon-framework-reference/5.4/advanced-release-notes/minor-releases/">Minor Releases</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-85"><summary class="nav-link nav-parent"><span>Axoniq Data Protection</span></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection-release-notes/major-releases/" href="/axon-framework-reference/5.4/data-protection-release-notes/major-releases/">Major Releases</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/data-protection-release-notes/minor-releases/" href="/axon-framework-reference/5.4/data-protection-release-notes/minor-releases/">Minor Releases</a></li></ul></details></li><li><details class="nav-group" data-nav-id="nav-86"><summary class="nav-link nav-parent"><span>Axoniq Workflow Engine</span></summary><ul class="nav-tree"><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows-release-notes/major-releases/" href="/axon-framework-reference/5.4/workflows-release-notes/major-releases/">Major Releases</a></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/workflows-release-notes/minor-releases/" href="/axon-framework-reference/5.4/workflows-release-notes/minor-releases/">Minor Releases</a></li></ul></details></li></ul></details></li><li><a class="nav-link" data-href="/axon-framework-reference/5.4/known-issues-and-workarounds/" href="/axon-framework-reference/5.4/known-issues-and-workarounds/">Known Issues and Workarounds</a></li></ul></section>
+  </div>
+
+  <div class="drawer-footer">
+    <a class="drawer-footer-link" href="https://platform.axoniq.io" target="_blank" rel="noopener">
+      <span>Axoniq Platform</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><polyline points="8 7 17 7 17 16"/></svg>
+    </a>
+  </div>
+
+</nav>
+</aside>
+<main class="article">
+    <div class="page_content">
+        <aside class="toc sidebar" data-title="Page content" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+          <article class="doc">
+                <h1 class="page">Major Releases</h1>
+            <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><!-- vale AxonIQ.Headings = NO --></p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2026_2"><a class="anchor" href="#_release_2026_2"></a>Release 2026.2</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_breaking_changes"><a class="anchor" href="#_breaking_changes"></a>Breaking Changes</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>With access control enabled, changing settings through the actuator endpoints, such as log levels through <code>/actuator/loggers</code>, now requires a user or API token with the <code>ADMIN</code> role for the <code>_admin</code> context.
+Requests without the required role get a <code>403 Forbidden</code> response.
+Reading the actuator endpoints, such as <code>/actuator/health</code>, <code>/actuator/metrics</code>, and <code>/actuator/prometheus</code>, is still possible without authentication, so health checks and Prometheus scraping keep working.</p>
+<div class="paragraph">
+<p>To also require the <code>MONITOR</code> or <code>ADMIN</code> role for reading the actuator endpoints, set <code>axoniq.axonserver.accesscontrol.protect-actuator-reads=true</code>.
+The liveness and readiness probes and <code>/actuator/info</code> then remain available without authentication.</p>
+</div>
+<div class="paragraph">
+<p>See <a href="../axon-server/administration/monitoring/actuator-endpoints/#_access_control" class="xref page">Actuator Endpoints</a> for the details, including how to run the actuator endpoints on a separate port.</p>
+</div>
+</li>
+<li>
+<p>When HTTPS is enabled on the HTTP port, Axon Server now only accepts TLS 1.3 and TLS 1.2, with cipher suites that provide forward secrecy and authenticated encryption (ECDHE with AES-GCM or ChaCha20-Poly1305).
+These are the same cipher suites that the gRPC ports already use.
+Clients that only support TLS 1.1 or older, or cipher suites with CBC or DHE, can no longer connect to the HTTP port.
+To use other protocols or cipher suites, set <code>server.ssl.enabled-protocols</code> or <code>server.ssl.ciphers</code>.
+See <a href="../axon-server/security/ssl/#_tls_protocols_and_cipher_suites" class="xref page">SSL</a> for the details.</p>
+</li>
+<li>
+<p>A node without a license no longer runs for 14 days after its start.
+A single node without a license now fetches an unregistered license from Axoniq on start and renews it every hour.
+When Axon Server never had a registered license, it shuts down 24 hours after its last unregistered license expired, or 24 hours after its start if it never had one.
+A node with a configured connection to Axoniq Platform still waits for its license and does not shut down.
+To prevent the calls to Axoniq, set <code>axoniq.axonserver.call-home-disabled=true</code>; the node then shuts down 24 hours after its start unless a license is installed.
+See <a href="../axon-server/administration/licensing/" class="xref page">Licensing</a> for the details.</p>
+</li>
+<li>
+<p>Appends to DCB contexts are now refused when the license is not valid, as appends to other contexts already were.
+Appends are also refused when the cluster has more nodes than a V2 license allows.</p>
+</li>
+<li>
+<p>A replication group that contains a DCB context can no longer have members with the <code>MESSAGING_ONLY</code> role.
+Creating such a context, adding such a member, joining a node with that role, and migrating a context to DCB in such a group are refused.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_new_features"><a class="anchor" href="#_new_features"></a>New Features</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Backup plans and restore jobs for DCB contexts.</strong>
+A backup plan defines which contexts to back up, which nodes write the backup, where it goes, and how many backups to keep.
+Each run backs up the contexts of a replication group at a single position in its replication log while clients keep working.
+Backups go to a directory or to an S3 bucket (also S3-compatible storage), defined as a storage location with content <code>backups</code>.
+Restore jobs restore a backup into a running cluster or into a new one.
+Manage both from the new <strong>Backups</strong> page of the UI, through the REST API, or in the cluster template.
+Backup and restore operations require the <code>ADMIN</code> role and a valid license.
+See <a href="../axon-server/administration/backups/" class="xref page">Backups</a> for the details.</p>
+</li>
+<li>
+<p><strong>Context states for DCB contexts.</strong>
+A DCB context can now be set to <code>READ_ONLY</code>, which refuses appends, or <code>LOCKED</code>, which also refuses and ends reads, with <code>PUT /v2/contexts/{name}/state</code> or from the UI.
+This requires the new <code>SET_CONTEXT_STATE</code> permission.
+Clients get a <code>CONTEXT_LOCKED</code> (<code>AXONIQ-2315</code>) or <code>EVENTSTORE_READONLY</code> error.
+While a context is not <code>NORMAL</code>, it cannot be deleted or purged, its properties cannot change, and no transformation can start or be applied.
+While it is <code>LOCKED</code>, the members of its replication group cannot change.
+A context can only be set to <code>LOCKED</code> or <code>READ_ONLY</code> when all nodes of <code>_admin</code> and of its replication group are connected and run 2026.2 or later.</p>
+</li>
+<li>
+<p><strong>Event transformation for DCB contexts</strong>, with a DCB-specific transformation API.
+Segment migration between tiers and event transformation no longer run at the same time.
+DCB transformations require the same transformation roles as transformations of other contexts.
+See <a href="../axon-server/administration/event-transformation/" class="xref page">Event Transformation</a> for the details.</p>
+</li>
+<li>
+<p><strong>Roles from the OIDC/OAuth2 identity provider.</strong>
+Axon Server can now grant roles based on a claim of the identity provider, such as <code>groups</code> or <code>realm_access.roles</code>, through fixed mappings or regular expressions.
+Users get these roles in addition to the roles of their local account.
+With <code>axoniq.axonserver.enterprise.oauth2.require-local-user=false</code>, users without a local account can log in when they get at least one role from the identity provider.
+The default behavior is unchanged.
+See <a href="../axon-server/security/access-control-oauth2/#role-mapping" class="xref page">OAuth2 access control</a> for the details.</p>
+</li>
+<li>
+<p><strong>Axoniq Insights integration.</strong>
+From the Axon Server UI, users can open a connected Insights app already logged in, run SQL queries on the events of a context in the new <strong>Insights</strong> mode of the <strong>Search</strong> page, and ask the Insights agent about the events of a context.
+Axon Server makes all calls to Insights on behalf of the user, and only calls Insights at addresses it trusts.
+Access is controlled with the new <code>INSIGHTS_USER</code> and <code>INSIGHTS_ADMIN</code> roles.
+The integration requires Insights 1.3.0 or later.
+See <a href="../axon-server/administration/insights/" class="xref page">Axoniq Insights</a> for the details.</p>
+</li>
+<li>
+<p>Cluster templates exported from the UI now include the hashed passwords of users and the hashed tokens of applications, so a cluster created from the template keeps the existing passwords and tokens working.
+The cluster template in the diagnostics package does not include them.
+See <a href="../axon-server/administration/admin-configuration/cluster-template/" class="xref page">Cluster template</a> for the details.</p>
+</li>
+<li>
+<p>Axon Server now throttles failed username and password logins.
+When a username or a client address has too many failed logins within a period, logins for it are blocked for a while, also with the correct password.
+This applies to the login page, to the REST API with basic authentication, to LDAP logins, and to the user authentication of the gRPC API.
+The blocks and the rejected logins are written to the audit log.
+See <a href="../axon-server/security/access-control/#_protection_against_brute-force_logins" class="xref page">Access Control</a> for the details.</p>
+</li>
+<li>
+<p>Axon Server can now reject requests on the HTTP port for unknown host names, to prevent host header injection.
+List the host names that clients use in the new property <code>axoniq.axonserver.allowed-hosts</code>.
+See <a href="../axon-server/security/ssl/#_host_header_validation" class="xref page">SSL</a> for the details.</p>
+</li>
+<li>
+<p>Event transformation is now supported for DCB contexts.
+Use the DCB API of the Axon Server Connector, available from version 2026.2.0, which identifies events by their sequence.
+Tags can&#8217;t be changed by a transformation.
+See <a href="../axon-server/administration/event-transformation/#dcb_contexts" class="xref page">Persistent Event Transformation</a> for the details.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_improvements"><a class="anchor" href="#_improvements"></a>Improvements</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Failed logins no longer reveal whether a username exists.
+The user authentication of the gRPC API now takes as long for an unknown username as for an existing one, and the login throttling blocks unknown usernames in the same way as existing ones.</p>
+</li>
+<li>
+<p>The session cookie and the cookies for OAuth2 logins now have the <code>SameSite=Lax</code> attribute, so browsers do not send them with requests that other sites make to Axon Server.
+The cookies for OAuth2 logins are now also marked <code>Secure</code> on HTTPS.
+See <a href="../axon-server/security/ssl/#_cookies" class="xref page">SSL</a> for the details.</p>
+</li>
+<li>
+<p>Logout now also removes the session cookie from the browser.
+On HTTPS, the logout response also asks the browser to clear the cookies and the cache of Axon Server, with the <code>Clear-Site-Data</code> header.</p>
+</li>
+<li>
+<p>With access control enabled, the API documentation (the Swagger UI at <code>/swagger-ui/index.html</code> and the OpenAPI definitions at <code>/v3/api-docs</code>) is now only available to authenticated users and API tokens.
+Scripts that fetch the OpenAPI definitions need credentials.
+See <a href="../axon-server/administration/admin-configuration/rest-api/" class="xref page">REST API</a> for the details.</p>
+</li>
+<li>
+<p>Redirects, for example to the login page, and the <code>Location</code> header of REST API calls that create a resource now only contain the path, and the API documentation uses the context path as server URL.
+Before, they contained the host from the <code>Host</code> header of the request.
+The <code>Location</code> header now also includes the context path, if Axon Server has one, and encodes a space in a name as <code>%20</code> instead of <code>+</code>.</p>
+</li>
+<li>
+<p>The <code>Strict-Transport-Security</code> (HSTS) header that Axon Server sends on HTTPS responses is now configurable.
+The default value is unchanged.</p>
+</li>
+<li>
+<p>The SSL page of the reference guide now describes how to configure TLS, HSTS, and the <code>Host</code> header when Axon Server runs behind a reverse proxy or a load balancer.</p>
+</li>
+<li>
+<p>The <strong>Overview</strong> page draws the cluster topology in a new layout that stays readable with hundreds of applications, with the applications either in one grid or grouped by context, and a full-screen mode.</p>
+</li>
+<li>
+<p>Followers now serve sourcing requests on DCB contexts from their local event store once they have caught up with the events the client has seen, instead of always forwarding them to the leader.</p>
+</li>
+<li>
+<p>Sealed segments are described by a new descriptor file, with the range of event timestamps and a content digest.
+Missing descriptors are rebuilt in the background at startup.</p>
+</li>
+<li>
+<p>The UI shows a countdown before a shutdown without a license, a request to register in Axoniq Platform, and notices for the Evaluation Add-on.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_bug_fixes"><a class="anchor" href="#_bug_fixes"></a>Bug Fixes</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Fixed commands queued for a command handler that disconnects being failed instead of sent to another handler.</p>
+</li>
+<li>
+<p>Fixed integration endpoints with more than one command handler sending every command to the first handler.</p>
+</li>
+<li>
+<p>Fixed appends stalling, for example during an install snapshot, when segments rolled over faster than they were sealed.</p>
+</li>
+<li>
+<p>Fixed a replication group deleted with <code>preserve-event-store</code> being recreated on a node by a late request from the leader.
+Axon Server now also logs why a replication group moves to a fatal state.</p>
+</li>
+<li>
+<p>Fixed a snapshot install hanging when the snapshot stream cannot be built.</p>
+</li>
+<li>
+<p>Fixed age-based tier migration evicting a younger segment before an older one, which could leave a gap in the event store.</p>
+</li>
+<li>
+<p>Fixed label changes being accepted for a sequence that has no event yet.</p>
+</li>
+<li>
+<p>Fixed deleting a replication group on a node that was unavailable at the time.</p>
+</li>
+<li>
+<p>gRPC metrics now include calls and streams that the client cancels, with status <code>CANCELLED</code>.</p>
+</li>
+<li>
+<p>Fixed nodes in a cluster share their tags, so tag-based placement of clients works again on these connections.
+Clients are only redirected to nodes that are ready to accept them.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_new_configuration_properties"><a class="anchor" href="#_new_configuration_properties"></a>New Configuration Properties</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.allowed-hosts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Host names that requests on the HTTP port may use in their <code>Host</code> header. Default empty: all host names are allowed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.hsts.enabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to send the <code>Strict-Transport-Security</code> header on HTTPS responses. Default <code>true</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.hsts.max-age</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <code>max-age</code> of the <code>Strict-Transport-Security</code> header. Default <code>365d</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.hsts.include-sub-domains</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to add the <code>includeSubDomains</code> directive. Default <code>true</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.hsts.preload</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to add the <code>preload</code> directive. Default <code>false</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.accesscontrol.login-throttling.enabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether failed logins are throttled. Default <code>true</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.accesscontrol.login-throttling.max-failures-per-user</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of failed logins for one username after which the username is blocked. Default <code>10</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.accesscontrol.login-throttling.max-failures-per-address</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of failed logins from one client address after which the address is blocked. Default <code>50</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.accesscontrol.login-throttling.window</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The period in which failed logins are counted. Default <code>15m</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.accesscontrol.login-throttling.block-duration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long a username or client address is blocked. Default <code>15m</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.call-home-disabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether calls to Axoniq are disabled. When <code>true</code>, a single node without a license does not fetch an unregistered license. Default <code>false</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>axoniq.axonserver.license.unregistered.url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Where Axon Server fetches an unregistered license from.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.enterprise.oauth2.roles-claim.&lt;registration&gt;</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The claim of the identity provider that holds its groups or roles. Default not set.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.enterprise.oauth2.role-mapping.&lt;provider-value&gt;</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Axon Server roles, as <code>ROLE@context</code>, granted for a value of the roles claim. Default not set.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.enterprise.oauth2.role-patterns[n].pattern / .roles</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Regular expressions on values of the roles claim, with the roles they grant. Default not set.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.enterprise.oauth2.require-local-user</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether a user needs a local account to log in with OAuth2. Default <code>true</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.insights.trusted-urls</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Web app addresses of the Insights apps that Axon Server may open. Default not set.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>axoniq.axonserver.insights.trusted-grpc-targets</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">gRPC addresses of the Insights apps that Axon Server may call. Default not set.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.insights.proxy.trust-manager-file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PEM file with the certificates to trust for TLS connections to Insights. Default not set.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.insights.proxy.query-deadline</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long Axon Server waits for an Insights query result. Default <code>60s</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.insights.private-key-file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PEM file with the Ed25519 private key that Axon Server signs its requests to Insights with. Default not set.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.insights.public-key-file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PEM file with the matching public key, checked at startup. Default not set.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.insights.remote-token-validity</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long a signed request to Insights stays valid. Default <code>60s</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.backup-process.phase-timeout.staging</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long a node may go without finishing a file while it stages a backup. Default <code>PT1M</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.backup-process.push-stall-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long a push of a backup may make no progress. Default <code>PT5M</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.backup-process.cleanup-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long Axon Server waits for the cleanup of a failed or cancelled backup run. Default <code>PT1H</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.backup-process.unreachable-polls</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How many times in a row a node may not answer during a backup run. Default <code>300</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.replication.dcb-source-watermark-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long a follower waits to catch up with a client before it forwards a DCB sourcing request to the leader. Default <code>50ms</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_dependency_updates"><a class="anchor" href="#_dependency_updates"></a>Dependency Updates</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dependency</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Version</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">gRPC</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.86.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spring Boot</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.2.0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2026_1"><a class="anchor" href="#_release_2026_1"></a>Release 2026.1</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_breaking_changes_2"><a class="anchor" href="#_breaking_changes_2"></a>Breaking Changes</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Analytics nodes are no longer supported in Axon Server. Use Axoniq Insights as the recommended alternative. Analytics nodes are removed from replication groups.</p>
+</li>
+<li>
+<p>Axon Server now validates at startup that all configured output locations are writable. If it detects a non-writable location, it will fail to start and log an error message.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_new_features_2"><a class="anchor" href="#_new_features_2"></a>New Features</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Added multi-tier support for DCB contexts.</p>
+</li>
+<li>
+<p>Storage locations for multi-tier contexts can now be configured through both the API and UI.</p>
+</li>
+<li>
+<p>Added support for the SnapshottedDcbEventStore, allowing events and snapshots to be sourced in a single operation.</p>
+</li>
+<li>
+<p>Added support for Message Credits from the Axoniq Platform.</p>
+</li>
+<li>
+<p>Added the option to create an initial administrator user when using Autocluster or Standalone startup modes.</p>
+</li>
+<li>
+<p>The CLI now supports using a properties file with the register-context and update-context commands.</p>
+</li>
+<li>
+<p>Event store migration is now supported for contexts with applied transformations.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_improvements_2"><a class="anchor" href="#_improvements_2"></a>Improvements</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Improved the mechanism for sharing topology information between Axon Server nodes.</p>
+</li>
+<li>
+<p>Enhanced the Search page:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Configure a query timeout.</p>
+</li>
+<li>
+<p>Notify users when a query is cancelled due to a timeout.</p>
+</li>
+<li>
+<p>Display a loading indicator while a query is executing.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>The Overview page now displays nodes even when they have no contexts.</p>
+</li>
+<li>
+<p>Improved the layout of application details on the Overview page.</p>
+</li>
+<li>
+<p>Reduced the time required to complete a migration after the preparation phase.</p>
+</li>
+<li>
+<p>Reduced the number of threads used by event stores.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_bug_fixes_2"><a class="anchor" href="#_bug_fixes_2"></a>Bug Fixes</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Fixed an issue with DCB persistent streams when using filters.</p>
+</li>
+<li>
+<p>Fixed a replication issue that could occur when an application reported a persistent stream segment update after the stream had already been deleted.</p>
+</li>
+<li>
+<p>Fixed a race condition in the DCB event store that could lead a SIGSEGV crash.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_new_configuration_property"><a class="anchor" href="#_new_configuration_property"></a>New Configuration Property</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">axoniq.axonserver.accesscontrol.initial-admin-password</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies the initial administrator password during startup.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_dependency_updates_2"><a class="anchor" href="#_dependency_updates_2"></a>Dependency Updates</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dependency</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Version</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">gRPC</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.83.1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spring Boot</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4.1.0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2026_0"><a class="anchor" href="#_release_2026_0"></a>Release 2026.0</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_context_migration_to_dcb"><a class="anchor" href="#_context_migration_to_dcb"></a>Context migration to DCB</h3>
+<div class="paragraph">
+<p>Axon Server 2026.0 offers a way to convert existing event store contexts to the DCB format.
+This allows you to migrate contexts with existing data to the new format and make use of the DCB features that Axon Framework offers.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_learner_node_type"><a class="anchor" href="#_learner_node_type"></a>Learner node type</h3>
+<div class="paragraph">
+<p>Learner nodes replicate the event store and participate in replication groups without voting in leader elections or commit quorums.
+This change is invisible for users but improves safety of cluster topology changes with running event transformation or context migrations.
+This enables safe capacity expansion: add a new node starts as a learner to catch up on replication, then it gets promoted once it has replicated sufficient data.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_new_licensing_model"><a class="anchor" href="#_new_licensing_model"></a>New licensing model</h3>
+<div class="paragraph">
+<p>Axon Server 2026.0 introduces an updated licensing model:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Platform License V2 with gRPC-based license fetching</p>
+</li>
+<li>
+<p>Axon Server can act as a license source for connected client applications, removing the need to distribute license files to each node separately</p>
+</li>
+<li>
+<p>Throughput-based limits are enforced as part of the license</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_grpc_improvements"><a class="anchor" href="#_grpc_improvements"></a>gRPC improvements</h3>
+<div class="paragraph">
+<p>Internal gRPC thread pools have been split to separate threads for client-facing and internal cluster communication, reducing the risk of client load impacting cluster stability.
+gRPC request tracking metrics have been added for better observability.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_raft_improvements"><a class="anchor" href="#_raft_improvements"></a>RAFT improvements</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Log replication tasks now run in a dedicated executor, reducing interference with other cluster operations</p>
+</li>
+<li>
+<p>RAFT log inconsistencies are detected and reported at startup more eagerly, following a fail-fast mentality</p>
+</li>
+<li>
+<p>Certain configuration changes are rejected in mixed-version clusters, preventing incompatible changes during rolling upgrades</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_breaking_changes_and_removals"><a class="anchor" href="#_breaking_changes_and_removals"></a>Breaking changes and removals</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Java 21 is now the minimum supported version.</p>
+</li>
+<li>
+<p>The legacy UI, originally superseded in 2024.0, has been removed.</p>
+</li>
+<li>
+<p>Analytics node roles are deprecated and replaced by the stand-alone analytics application.
+Existing deployments continue to work, but analytics node support will be removed in a future release.</p>
+</li>
+<li>
+<p>OAuth2 and LDAP extensions are no extensions, their functionality is now part of the core product.</p>
+</li>
+<li>
+<p>Legacy metric names (the pre-2023.2 naming scheme) are now disabled by default.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_other_improvements"><a class="anchor" href="#_other_improvements"></a>Other improvements</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Legacy EventStore API is now supported on DCB contexts.
+See <a href="../axon-server/administration/multi-context/#dcb-framework-compatibility" class="xref page">Axon Framework compatibility</a> for version-specific details.</p>
+</li>
+<li>
+<p>Link to the Swagger UI added to the administration interface (icon in the top right)</p>
+</li>
+<li>
+<p>Performance improvements: consistent hash routing, query routing metric caching, reduced database load from gRPC threads, memory leak fix in event storage engine shutdown</p>
+</li>
+<li>
+<p>Changed ToS notice to reflect latest version</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_bug_fixes_3"><a class="anchor" href="#_bug_fixes_3"></a>Bug fixes</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Fix startup issue during node restart after install snapshot</p>
+</li>
+<li>
+<p>Fix install snapshot handling for DCB contexts (tag replication, _admin event store, flow control)</p>
+</li>
+<li>
+<p>Fix persistent stream ghost connections and NPE</p>
+</li>
+<li>
+<p>Fix broken cache after context configuration changes</p>
+</li>
+<li>
+<p>Fix deserialization issues in context data and the application REST controller</p>
+</li>
+<li>
+<p>Fix throughput statistics output</p>
+</li>
+<li>
+<p>Fix node version reporting during rolling upgrades</p>
+</li>
+<li>
+<p>Fix to prevent cluster initialization with invalid configuration</p>
+</li>
+<li>
+<p>Fix SequenceValidationStreamObserver being skipped on DCB contexts</p>
+</li>
+<li>
+<p>Fix column selection box in the search page</p>
+</li>
+<li>
+<p>Fix scrolling in list view on Nodes and Applications pages</p>
+</li>
+<li>
+<p>Fix NPE when re-adding a previously removed node</p>
+</li>
+<li>
+<p>Dependency updates to address security vulnerabilities</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2025_2"><a class="anchor" href="#_release_2025_2"></a>Release 2025.2</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>New Features:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Analytics nodes to support SQL and natural language queries on event data:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Dedicated node for running analytics workloads</p>
+</li>
+<li>
+<p>Improved performance and scalability for analytics tasks</p>
+</li>
+<li>
+<p>Insights agent for LLM integrations</p>
+</li>
+<li>
+<p>MCP support for analytics nodes</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Full support for Dynamic Consistency Boundaries (DCB) including event re-tagging capabilities:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Add new tags to existing events without modification of event data</p>
+</li>
+<li>
+<p>Remove existing tags from events as needed</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Snapshot support for DCB contexts</p>
+</li>
+<li>
+<p>Backup/restore support for DCB contexts</p>
+</li>
+<li>
+<p>UI improvements:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>List view for the topology overview page</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Updated Docker base image</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Note: DCB contexts created with the beta feature in 2025.1.0 will require you to remove a file rainbow.lsi prior to upgrading, as it&#8217;s defaults have changed. This only affects DCB contexts.</p>
+</div>
+<div class="paragraph">
+<p>New properties:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>axoniq.axonserver.analytics.eventlake.enabled: Enable analytics processing on the node (default: false)</p>
+</li>
+<li>
+<p>axoniq.axonserver.ai.mcp: Enable the AI MCP server on the node (default: false)</p>
+</li>
+<li>
+<p>axoniq.axonserver.ai.llm: The LLM used for insights (default: claude-sonnet-4-5)</p>
+</li>
+<li>
+<p>axoniq.axonserver.standalone-dcb: Start Axon Server in standalone mode with DCB enabled on the default context (default: false)</p>
+</li>
+<li>
+<p>axoniq.axonserver.autocluster.dcb: Create all specified contexts with DCB enabled when using auto cluster (default: false)</p>
+</li>
+<li>
+<p>axoniq.axonserver.autocluster.role: Set the role of the node when using auto cluster (default: PRIMARY). Set to ANALYTICS to make the node an analytics node.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2025_1"><a class="anchor" href="#_release_2025_1"></a>Release 2025.1</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_dynamic_consistency_boundary_dcb_beta"><a class="anchor" href="#_dynamic_consistency_boundary_dcb_beta"></a>Dynamic Consistency Boundary (DCB) Beta</h3>
+<div class="paragraph">
+<p>Axon Server 2025.1 introduces comprehensive support for Dynamic Consistency Boundaries (DCB), a revolutionary approach
+to event sourcing that eliminates the constraints of traditional aggregate boundaries while maintaining transactional
+consistency. This feature represents a fundamental shift in how event-driven systems handle consistency and state
+management.</p>
+</div>
+<div class="sect3">
+<h4 id="_what_is_dynamic_consistency_boundary"><a class="anchor" href="#_what_is_dynamic_consistency_boundary"></a>What is Dynamic Consistency Boundary?</h4>
+<div class="paragraph">
+<p>Dynamic Consistency Boundary (DCB) is a technique for enforcing consistency in event-driven systems without relying on
+rigid transactional boundaries. Unlike traditional event sourcing approaches that bind events to fixed aggregate
+streams, DCB allows developers to dynamically compose event-based state based on the needs of a given operation,
+providing unprecedented flexibility in domain modeling. A Dynamic Consistency Boundary (DCB) is a flexible architectural
+pattern that promises more adaptable transactional consistency within a single bounded context, allowing you to define
+the scope of transactional consistency independently for each operation based upon specific business rules and
+constraints.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_key_features"><a class="anchor" href="#_key_features"></a>Key Features</h4>
+<div class="paragraph">
+<p><strong>Event Tagging and Filtering</strong>: DCB-compliant event stores allow events to be tagged when published and filtered by
+type and/or tags during queries. This enables a single event to affect multiple entities within the same bounded
+context, eliminating the need for multiple events representing the same business fact.</p>
+</div>
+<div class="paragraph">
+<p><strong>Single Event Stream per Bounded Context</strong>: Rather than assigning events to fixed (aggregate) streams, DCB allows for
+dynamic filtering of events within the Bounded Context, simplifying the overall architecture while maintaining
+consistency guarantees.</p>
+</div>
+<div class="paragraph">
+<p><strong>Optimistic Locking with Query-based Consistency</strong>: Instead of traditional stream-based optimistic locking, DCB uses
+query-based consistency checks. The event store ensures no new events matching the specified query were added since the
+decision model was built, enabling parallel writes for unrelated operations.</p>
+</div>
+<div class="paragraph">
+<p><strong>Backward Compatibility</strong>: Existing applications won&#8217;t break. If you want to keep your aggregates, go for it. But for
+those ready to break free, DCB is here.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_dcb_grpc_api"><a class="anchor" href="#_dcb_grpc_api"></a>DCB gRPC API</h4>
+<div class="paragraph">
+<p>Axon Server 2025.1 includes new gRPC endpoints in the <code>dcb.proto</code> specification to support DCB operations:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Event Publishing with Tags</strong>: Enhanced event publishing capabilities that support tagging events for cross-entity
+consistency</p>
+</li>
+<li>
+<p><strong>Query-based Event Retrieval</strong>: Advanced querying mechanisms that allow filtering events by type and tags</p>
+</li>
+<li>
+<p><strong>Dynamic Consistency Validation</strong>: Real-time consistency checking based on query parameters rather than aggregate
+streams</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_initialization"><a class="anchor" href="#_initialization"></a>Initialization</h4>
+<div class="paragraph">
+<p>DCB uses a different index format to store events, which allows for more efficient event retrieval based on labels. To
+use this a context has to be created with the DCB option. DCB contexts are not compatible with previous Axon Server
+versions, so you cannot use them in combination with Axon Framework 4.x.</p>
+</div>
+<div class="paragraph">
+<p>To initialize Axon Server with DCB contexts, you can use the following options:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Start in standalone mode, using the property axoniq.axonserver.standalone-dcb=true  (instead of
+axoniq.axonserver.standalone=true) creates the default context with DCB enabled.</p>
+</li>
+<li>
+<p>With autocluser, adding the property axoniq.axonserver.autocluster.dcb=true will create all specified contexts with
+DCB enabled.</p>
+</li>
+<li>
+<p>In cluster templates, you can specify the dcb option in the context definition, for example:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>axoniq:
+  axonserver:
+    cluster-template:
+      first: localhost:8224
+      replicationGroups:
+      - name: _admin
+        roles:
+        - node: axonserver-enterprise-1
+          role: PRIMARY
+        contexts:
+        - name: _admin
+          dcbContext: false
+      - name: default
+        roles:
+        - node: axonserver-enterprise-1
+          role: PRIMARY
+        contexts:
+        - name: default
+          dcbContext: true
+        - name: nondcb
+          dcbContext: false
+      applications: []
+      users: []</pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_cli_changes"><a class="anchor" href="#_cli_changes"></a>CLI changes</h4>
+<div class="paragraph">
+<p>The following changes have been made to the Axon Server CLI for DCB support:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>init-cluster command has a new option --dcb (or -d) to initialize the cluster with DCB enabled on the initial context.</p>
+</li>
+<li>
+<p>register-context command has a new option --dcb (or -d) to register a context with DCB enabled.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_limitations"><a class="anchor" href="#_limitations"></a>Limitations</h4>
+<div class="paragraph">
+<p>DCB is an experimental feature in Axon Server 2025.1, and while it offers significant advantages, it also comes with some limitations:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>No snapshots for DCB contexts</p>
+</li>
+<li>
+<p>No support for event transformation in DCB contexts</p>
+</li>
+<li>
+<p>Retagging of events in DCB contexts is not supported yet</p>
+</li>
+<li>
+<p>Multi-tier storage in DCB contexts is not supported yet</p>
+</li>
+<li>
+<p>DCB contexts require Axon Framework 4.12 or higher. See <a href="../axon-server/administration/multi-context/#dcb-framework-compatibility" class="xref page">Axon Framework compatibility</a> for details.</p>
+</li>
+<li>
+<p>No automatic migration of existing contexts to DCB contexts. You can create new contexts with DCB enabled, but you cannot convert existing contexts to DCB contexts.</p>
+</li>
+<li>
+<p>Plugins are not supported in DCB contexts. If you want to use plugins on events, you have to create a non-DCB context.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_bug_fixes_and_improvements"><a class="anchor" href="#_bug_fixes_and_improvements"></a>Bug fixes and improvements:</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Replace CLOB/BLOB fields in configuration DB with varchar/varbinary fields to avoid database size increase</p>
+</li>
+<li>
+<p>Fix timing issue with closing indexes on event transformation</p>
+</li>
+<li>
+<p>Prevent too many requests from UI to Axon Server</p>
+</li>
+<li>
+<p>Fix concurrency issue in reading the term of a replication item while the latest segment is being closed</p>
+</li>
+<li>
+<p>Upgrade Spring-Boot to 3.3.13 to address CVE-2025-48988</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2025_0"><a class="anchor" href="#_release_2025_0"></a>Release 2025.0</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_non_axon_framework_application_integrations"><a class="anchor" href="#_non_axon_framework_application_integrations"></a>Non-Axon Framework application integrations</h3>
+<div class="paragraph">
+<p>Axon Server 2025.0 supports seamless integration with non-Axon Framework applications through HTTP(s) and RSocket.
+This approach eliminates the need for a separate Axon Synapse installation.</p>
+</div>
+<div class="paragraph">
+<p>Axon Server can perform the following actions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>route commands and queries to HTTP(s) and RSocket endpoints</p>
+</li>
+<li>
+<p>publish events to HTTP(s) and RSocket endpoints (backed by persistent streams)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Clients can now:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>store events and snapshots in Axon Server through a new HTTP(s) operation</p>
+</li>
+<li>
+<p>invoke commands and queries through a new HTTP(s) operation</p>
+</li>
+<li>
+<p>read aggregate events and snapshots through a new HTTP(s) operation</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For more information, check <a href="../axon-server/administration/integration/" class="xref page">Integrations</a>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2024_2"><a class="anchor" href="#_release_2024_2"></a>Release 2024.2</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>AxonServer 2024.2 requires Java version 17 or higher.</p>
+</div>
+<div class="paragraph">
+<p>Bug fixes and improvements:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Improved the stability of changes to cluster topology.
+When changing cluster topology, for example, adding or removing nodes from replication groups, previously occurring instabilities have been fixed by revising the implementation of configuration changes.</p>
+</li>
+<li>
+<p>Improved performance of message routing with many clients.
+If the environment contains many client applications (more than 500), there previously were noticeable performance impacts.
+These have been fixed, and explicit configuration options have been provided.</p>
+</li>
+<li>
+<p>All-new AxonServer grafana dashboard.
+The dashboard we provide for Grafana was completely reworked from scratch to simplify interpretation while at the same time improve accuracy.
+The new dashboard reflects the new metrics introduced in previous versions.</p>
+</li>
+<li>
+<p>Fixed a bug in the search screen, resulting in results from the previous search being mixed with the current one.</p>
+</li>
+<li>
+<p>Better integration in Axoniq Console</p>
+</li>
+<li>
+<p>Upgraded dependencies.
+AxonServer was upgraded to the latest dependencies available wherever possible.</p>
+</li>
+<li>
+<p>Adding a node with an already existing node name now fails gracefully</p>
+</li>
+<li>
+<p>Improved contents of the diagnostics package</p>
+</li>
+<li>
+<p>Ephemeral contexts now remove entries from the global index</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2024_1"><a class="anchor" href="#_release_2024_1"></a>Release 2024.1</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_persistent_streams"><a class="anchor" href="#_persistent_streams"></a>Persistent streams</h3>
+<div class="paragraph">
+<p>Persistent streams provide the option to open an event stream from a client and let Axon Server track the progress. This
+was already available as a preview version in 2024.0, but is now available by default. Persistent streams are supported
+in Axon Framework 4.10 as an alternative to tracking or pooled streaming event processors.</p>
+</div>
+<div class="paragraph">
+<p>For more information see <a href="https://library.axoniq.io/axon_framework_old_ref/events/event-processors/subscribing.html">Subscribing event processor</a> in the Axon Framework section.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_bug_fixes_and_improvements_2"><a class="anchor" href="#_bug_fixes_and_improvements_2"></a>Bug fixes and improvements</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Prevent stale threads when an Axon Server node closes the connection to another node</p>
+</li>
+<li>
+<p>Clean up metrics from disconnected clients</p>
+</li>
+<li>
+<p>prevent WARN log messages when a query completed message was received from an unexpected client</p>
+</li>
+<li>
+<p>Allow context with ephemeral events without a license</p>
+</li>
+<li>
+<p>Fix for listing event processors when there are more than 512 event processors</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_docker_image_changes"><a class="anchor" href="#_docker_image_changes"></a>Docker image changes</h3>
+<div class="paragraph">
+<p>The default Java version for the Docker images has changed from Java 11 to Java 17. This means that the docker images with tag "latest", "latest-nonroot", "2024.1.0", and "2024.1.0-nonroot" use Java 17. Java 11 based images are still available with the "-jdk-11" extensions in the tag name.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_dependency_updates_3"><a class="anchor" href="#_dependency_updates_3"></a>Dependency updates</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>gRPC version updated to 1.65.1</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2024_0"><a class="anchor" href="#_release_2024_0"></a>Release 2024.0</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_database_update"><a class="anchor" href="#_database_update"></a>Database update</h3>
+<div class="paragraph">
+<p>Updated H2 database to store the Control DB, addressing some issues from previous H2 version (see <a href="https://docs.axoniq.io/axon-server-upgrade/upgrading_as_2024">the upgrade instructions</a>).</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_new_features_and_improvements"><a class="anchor" href="#_new_features_and_improvements"></a>New features and improvements</h3>
+<div class="paragraph">
+<p>Redesigned User Interface: The UI has been completely revamped with a modern look and feel for a better user experience. The changes include:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Simplified Overview Page: Access node information easily with filtering and scaling options.</p>
+</li>
+<li>
+<p>Dedicated License Page: Track license expiry dates and view available features for non-enterprise users.</p>
+</li>
+<li>
+<p>Monitoring Page: View important health information, display logs, and download diagnostic packages.</p>
+</li>
+<li>
+<p>System Tasks: List and cancel running system tasks.</p>
+</li>
+<li>
+<p>Search Event Store Page: Improved usability with removable columns, formatted code styles, and auto-composable queries.</p>
+</li>
+<li>
+<p>Command and Queries Pages: Revamped for a better overview of messages in the system.</p>
+</li>
+<li>
+<p>Long-Running Commands Component: View and cancel commands running longer than 1 second.</p>
+</li>
+<li>
+<p>Scheduled Events Page: View and cancel scheduled events.</p>
+</li>
+<li>
+<p>Streams Page (Experimental): Accessible for persistent streams if dev mode is enabled.</p>
+</li>
+<li>
+<p>API Tokens (formerly Applications): Renamed for clarity, with improved token management.</p>
+</li>
+<li>
+<p>Support for Wide Screens and Dark/Light Themes: Enhanced viewing experience.</p>
+</li>
+<li>
+<p>Connection, Health, and Early Event Processor Issue Detection: Improved issue detection and resolution.</p>
+</li>
+<li>
+<p>Embedded Documentation Snippets: Access documentation directly within the UI.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Preview of new persistent streams feature, event streams where Axon Server manages the publication of events to clients and keeps track of the progress. This feature is enabled when development mode is enabled or when axoniq.axonserver.preview.persistent-streams property is set to true.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2023_2"><a class="anchor" href="#_release_2023_2"></a>Release 2023.2</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_tls_certificate_and_key_replacement_at_runtime"><a class="anchor" href="#_tls_certificate_and_key_replacement_at_runtime"></a>TLS certificate and key replacement at runtime</h3>
+<div class="paragraph">
+<p>Axon Server now supports the hot (runtime) replacement of certificates and keys used for TLS, eliminating the need for server restarts.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_enhanced_metrics_exposure"><a class="anchor" href="#_enhanced_metrics_exposure"></a>Enhanced metrics exposure</h3>
+<div class="paragraph">
+<p>We have revamped the metrics exposed by Axon Server for better clarity and comprehensibility. Adhering to the 4 golden signals terminology, metrics are now systematically organized.
+Users can access both old and new style metrics in this version. However, there’s an option to disable the old style metrics.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_upgraded_diagnostics_package"><a class="anchor" href="#_upgraded_diagnostics_package"></a>Upgraded diagnostics package</h3>
+<div class="paragraph">
+<p>To aid in issue resolution, Axon Server now provides a more comprehensive diagnostics package.
+The package now contains more detailed information about raft status.
+It offers a snapshot of metrics and health information.
+There’s a listing of files in the replication group.
+Information about multi-tier storage is included.
+Logs are included as well.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_other_improvements_2"><a class="anchor" href="#_other_improvements_2"></a>Other improvements</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>We’ve addressed various security concerns through dependency updates. Additionally, several bugs have been identified and rectified.
+The role ‘MONITOR’ is now granted permission to access the ‘internal/raft/status’ endpoint.</p>
+</li>
+<li>
+<p>We’ve transitioned to new versions for some of the external libraries used in Axon Server.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2023_1"><a class="anchor" href="#_release_2023_1"></a>Release 2023.1</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_new_features_and_enhancements"><a class="anchor" href="#_new_features_and_enhancements"></a>New features and enhancements</h3>
+<div class="sect3">
+<h4 id="_event_transformation"><a class="anchor" href="#_event_transformation"></a>Event transformation</h4>
+<div class="paragraph">
+<p>The new Event Transformation feature allows users to perform specific event transformations like updates and deletes in the event store, utilizing the Event Transformation API.This functional change is intended to facilitate more flexible event management in rare instances where modifications are unavoidable.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_forced_client_reconnection"><a class="anchor" href="#_forced_client_reconnection"></a>Forced client reconnection</h4>
+<div class="paragraph">
+<p>In the application view, users are now provided with an option to force the client to reconnect. This addition aims to offer a practical tool for addressing client connectivity issues.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_node_removal_from_cluster"><a class="anchor" href="#_node_removal_from_cluster"></a>Node removal from cluster</h4>
+<div class="paragraph">
+<p>It is now possible to remove a node from the cluster through the user interface (UI). This functionality, previously accessible only via the command-line interface (CLI) and REST API, has been expanded to the UI for broader accessibility.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_temporary_adjustment_to_development_mode"><a class="anchor" href="#_temporary_adjustment_to_development_mode"></a>Temporary adjustment to development Mode</h4>
+<div class="paragraph">
+<p>In this release, we have temporarily disabled the 'Development Mode/Event Purge' feature. Users should now utilize the 'Delete/Create Context' operation as an alternative. This change will remain in place until a more efficient solution is implemented.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_enhanced_memory_management"><a class="anchor" href="#_enhanced_memory_management"></a>Enhanced memory management</h4>
+<div class="paragraph">
+<p>In an effort to optimize performance, we have updated Axon Server&#8217;s approach to memory management for file resources. Prior to this release, Axon Server primarily depended on the Java garbage collector to reclaim memory used by memory-mapped files. With this update, memory management is now undertaken directly by Axon Server, enhancing efficiency in file resource usage.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_bug_fixes_4"><a class="anchor" href="#_bug_fixes_4"></a>Bug fixes</h3>
+<div class="paragraph">
+<p>This release also contains fixes for the following issues:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Replication group creation did not work in conjunction with the HTTPS (-s) option</p>
+</li>
+<li>
+<p>Race condition in unregister node leaves node partially in the cluster</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_product_updates"><a class="anchor" href="#_product_updates"></a>Product updates</h3>
+<div class="sect3">
+<h4 id="_unified_axon_server_artifact"><a class="anchor" href="#_unified_axon_server_artifact"></a>Unified Axon Server artifact</h4>
+<div class="paragraph">
+<p>The Axon Server artifact has been updated to simplify the deployment process. Instead of separate artifacts for the Axon Server Standard Edition and Enterprise Edition, we are releasing a single artifact from now on. The Axon Server features will adjust automatically based on the presence of a provided license.</p>
+</div>
+<div class="paragraph">
+<p>The <strong>axoniq/axonserver-enterprise</strong> docker image is no longer updated. To use the latest version, use the <strong>axoniq/axonserver image</strong> with tags ending with -dev. For instance, if you use <strong>axoniq/axonserver-enterprise:2023.0.1-dev</strong>, you can switch to <strong>axoniq/axonserver:2023.1.0-dev</strong>.</p>
+</div>
+<div class="paragraph">
+<p>If you are used to Axon Server Standard Edition, note that there is a difference in the server&#8217;s initialization. As the server can now run standalone or as a node in a cluster, you have to tell it how it should initialize itself. The dashboard provides an initial page to do this initialization. To automatically initialize the server as a standalone server, add the following properties:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>axoniq.axonserver.autocluster.first=&lt;the hostname of the server&gt;
+axoniq.axonserver.autocluster.contexts=default</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_2023_0"><a class="anchor" href="#_release_2023_0"></a>Release 2023.0</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_new_release_schedule"><a class="anchor" href="#_new_release_schedule"></a>New release schedule</h3>
+<div class="paragraph">
+<p>Our new release strategy involves releasing three versions each year, with new releases being named based on the year, such as 2023.0, 2023.1, and 2023.2. The third release is dedicated to providing long-term support. Customers that wish to upgrade less frequently can choose to stay on these long-term support releases.</p>
+</div>
+<div class="paragraph">
+<p>We chose this approach to separate versioning from the Axon Framework and maintained flexibility and independence in versioning. This strategy provides predictable release dates, better alignment with customer needs, faster feature updates, and increased responsiveness to user feedback and market demands. Overall, this approach will enable us to deliver better products and services to our customers while ensuring maximum flexibility and independence in versioning.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_new_features_3"><a class="anchor" href="#_new_features_3"></a>New features</h3>
+<div class="paragraph">
+<p>The 2023.0 release brings us these new features:
+- Tiered Storage
+- Ephemeral Contexts</p>
+</div>
+<div class="sect3">
+<h4 id="_tiered_storage"><a class="anchor" href="#_tiered_storage"></a>Tiered storage</h4>
+<div class="paragraph">
+<p>Tiered Storage is a highly anticipated feature of the Axon Server Enterprise&#8217;s 2023.0.0 release, allowing each node to store its data across different storage locations. With its ability to optimize performance and reduce storage costs, Tiered Storage is a powerful tool for businesses seeking to improve their storage management strategies. By distributing data across different levels of storage media based on access speed and cost, Tiered Storage enables organizations to minimize the cost of storing infrequently accessed data while ensuring fast access to frequently accessed data.</p>
+</div>
+<div class="paragraph">
+<p>The Tiered Storage feature is especially powerful in combination with the use of secondary nodes, a feature that has been around since Axon Server Enterprise version 4.4:</p>
+</div>
+<div class="paragraph">
+<p>Tiered Storage enables the configuration and maintenance of a variable number of storage tiers for each node, depending on its role, such as primary, secondary, or backup nodes.</p>
+</div>
+<div class="paragraph">
+<p>Secondary nodes enable you to reduce the number of copies of data that are stored by keeping only the most recent events stored on your primary nodes and keeping the full event store on the secondary nodes. The configuration of Tiered Storage on these secondary nodes can focus on lower storage costs and large volumes of data, while Primary nodes focus on speed of access.</p>
+</div>
+<div class="paragraph">
+<p>With its advanced capabilities, Tiered Storage is poised to become a critical asset for enterprises seeking to streamline their data storage and management processes.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_ephemeral_contexts"><a class="anchor" href="#_ephemeral_contexts"></a>Ephemeral contexts</h4>
+<div class="paragraph">
+<p>Ephemeral contexts are a new type of context that store events for a limited time before automatically removing them permanently. These contexts are particularly useful in scenarios such as time-limited audit systems or integration contexts, where events are broadcasted to multiple observers in real-time, after which they are no more of use.</p>
+</div>
+<div class="paragraph">
+<p>As events might become outdated and irrelevant over time, ephemeral contexts can help to manage storage space and maintain system efficiency by automatically deleting these events after a specified time period. By using ephemeral contexts, organizations can efficiently store only necessary data and reduce clutter in their systems.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+        <nav class="pagination">
+  <span class="prev"><a href="../release-notes/">Release Notes</a></span>
+  <span class="next"><a href="../rn-as-minor-releases/">Patch Releases</a></span>
+</nav>
+    </article>
+  </div>
+</main>
+</div>
+<div class="drawer-scrim" id="drawer-scrim"></div>
+      <div class="cmdk-overlay" id="cmdk-overlay" role="dialog" aria-modal="true" aria-label="Search" aria-hidden="true">
+  <div class="cmdk-modal" role="document">
+    <div class="cmdk-input-row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" class="cmdk-input" id="cmdk-input" placeholder="Search docs, guides, references…" autocomplete="off" spellcheck="false" />
+      <span class="cmdk-close-kbd">ESC</span>
+    </div>
+    <div class="cmdk-results" id="cmdk-results" role="listbox"></div>
+    <div class="cmdk-footer">
+      <span class="cmdk-hint"><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span class="cmdk-hint"><kbd>↵</kbd> open</span>
+      <span class="cmdk-hint"><kbd>ESC</kbd> close</span>
+    </div>
+  </div>
+</div>
+      <footer class="footer">
+  <div class="secondary-footer">
+    <p>Copyright © 2025 Axoniq BV. All Rights Reserved</p>
+    <img referrerpolicy="no-referrer-when-downgrade" src="https://static.scarf.sh/a.png?x-pxid=e0b2b5cb-139e-4753-acab-bae43f90c5d3" />
+  </div>
+</footer>
+<script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+<script async src="../../../_/js/vendor/page-actions.js"></script>
+<script async src="../../../_/js/vendor/tabs.js" data-sync-storage-key="preferred-tab" data-sync-storage-scope="session"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script src="../../../_/js/vendor/app.js"></script>
+<script defer src="../../../search-index.js"></script>
+    </div>
+  </body>
+</html>
