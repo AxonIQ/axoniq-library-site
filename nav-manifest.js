@@ -35,6 +35,7 @@ module.exports = {
         { component: 'axon-server-reference', groupByComponent: true },
         { component: 'synapse-reference', groupByComponent: true },
         { component: 'axoniq-platform-reference', groupByComponent: true },
+        { component: 'axoniq-clarity-reference', groupByComponent: true },
       ],
     },
     {
