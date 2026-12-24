@@ -728,6 +728,10 @@ Discovered handlers are wrapped into a <code>CommandHandlingModule</code> and <c
 <td class="tableblock halign-left valign-top"><p class="tableblock">Configures an individual event processor: mode, initial segment count, batch size, thread count, and more. See <a href="#event-processor-configuration">Event processor configuration</a> below for the full reference.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>axon.eventhandling.defaults.pooled.<strong></code> / <code>axon.eventhandling.defaults.subscribing.</strong></code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default settings for all pooled streaming or all subscribing event processors. See <a href="#global-event-processor-defaults">Global event processor defaults</a>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>axon.eventhandling.tokenstore.claim-timeout</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">How long a streaming event processor waits before forcing a claim on a token segment that has not been updated.</p></td>
 </tr>
@@ -991,20 +995,77 @@ EventProcessorDefinition.pooledStreaming("default-processor")
 <div class="sect3">
 <h4 id="_configuration_precedence"><a class="anchor" href="#_configuration_precedence"></a>Configuration precedence</h4>
 <div class="paragraph">
-<p>When using multiple configuration approaches:</p>
+<p>With Spring added to the mix, there are a multitude of layers where you can provide the properties for an <code>EventProcessor</code>.
+The following table clarifies the order wherein they&#8217;re applied, from least specific to most specific, where a later source wins over an earlier one:</p>
 </div>
-<div class="olist arabic">
-<ol class="arabic">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 85.7143%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Order</th>
+<th class="tableblock halign-left valign-top">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The framework defaults, such as a batch size of 1 and 16 initial segments</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An <code>EventProcessorCustomization</code> bean, which applies to both processor types</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The properties of the processor type (<code>axon.eventhandling.defaults.pooled.<strong></code> or <code>axon.eventhandling.defaults.subscribing.</strong></code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The properties of a specific processor (<code>axon.eventhandling.processors.&lt;name&gt;.*</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PooledStreamingEventProcessorModule.Customization</code> and <code>SubscribingEventProcessorModule.Customization</code> beans, which apply to every processor of their type. Several beans are applied in their <code>@Order</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An <code>EventProcessorDefinition</code> bean, which takes precedence over everything else</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>To be clear, properties <strong>only</strong> apply when they are set: an unset property, such as <code>batch-size</code>, leaves the built-in default of the processor in place.
+A later source changes only the settings it sets and keeps the rest.
+For example, <code>axon.eventhandling.processors.&lt;name&gt;.batch-size=3</code> combined with a bean that only calls <code>initialSegmentCount(8)</code> results in a batch size of 3 and 8 initial segments.</p>
+</div>
+<div class="paragraph">
+<p>Two kinds of settings do not follow this rule:</p>
+</div>
+<div class="ulist">
+<ul>
 <li>
-<p><code>EventProcessorDefinition</code> beans take precedence over properties-based configuration</p>
+<p>Interceptors add up. If an <code>EventProcessorCustomization</code> bean, a <code>Customization</code> bean, and an <code>EventProcessorDefinition</code> each add an interceptor, all three run, in that order</p>
 </li>
+<li>
+<p>An extension, such as the dead letter queue, is replaced as a whole. If a <code>Customization</code> bean and an <code>EventProcessorDefinition</code> both set the same extension, only the one from the definition remains</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Two further rules apply to <code>EventProcessorDefinition</code> beans:</p>
+</div>
+<div class="ulist">
+<ul>
 <li>
 <p>If a handler matches multiple <code>EventProcessorDefinition</code> selectors, an <code>AxonConfigurationException</code> is thrown at startup</p>
 </li>
 <li>
 <p>Handlers not matched by any <code>EventProcessorDefinition</code> are assigned based on their package name (default behavior)</p>
 </li>
-</ol>
+</ul>
 </div>
 <div class="paragraph">
 <p>To avoid conflicts, ensure each handler is matched by at most one <code>EventProcessorDefinition</code> using mutually exclusive selectors.</p>
@@ -1013,6 +1074,152 @@ EventProcessorDefinition.pooledStreaming("default-processor")
 <p>For comprehensive event processor configuration examples and detailed information, see <a href="../../events/event-processors/streaming/" class="xref page">Event Processors</a>.</p>
 </div>
 </div>
+</div>
+<div class="sect2">
+<h3 id="global-event-processor-defaults"><a class="anchor" href="#global-event-processor-defaults"></a>Global event processor defaults</h3>
+<div class="paragraph">
+<p>Settings that apply to all event processors of one type are configured under <code>axon.eventhandling.defaults</code>.
+Pooled streaming processors read <code>axon.eventhandling.defaults.pooled.<strong></code>, subscribing processors read <code>axon.eventhandling.defaults.subscribing.</strong></code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">axon.eventhandling.defaults.pooled.batch-size=50
+axon.eventhandling.defaults.pooled.thread-count=8
+axon.eventhandling.defaults.pooled.initial-token=latest
+axon.eventhandling.defaults.subscribing.source=myEventSource</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A processor starts from the defaults of its type, and each property set on <code>axon.eventhandling.processors.&lt;name&gt;.*</code> overrides the matching default.
+The <code>mode</code> property is not a default, as it selects the type.
+A processor without a <code>mode</code> property is a pooled streaming processor.</p>
+</div>
+<div class="paragraph">
+<p>Settings that properties cannot express, such as a dead-letter queue, an error handler, or interceptors, are applied to all processors of a type through <code>PooledStreamingEventProcessorModule.Customization</code> and <code>SubscribingEventProcessorModule.Customization</code> beans:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+static class GlobalEventProcessorDefaults {
+
+    @Bean
+    PooledStreamingEventProcessorModule.Customization pooledDefaults() {
+        return (configuration, processorConfiguration) -&gt; processorConfiguration
+                .errorHandler(PropagatingErrorHandler.INSTANCE);
+    }
+
+    @Bean
+    SubscribingEventProcessorModule.Customization subscribingDefaults() {
+        return (configuration, processorConfiguration) -&gt; processorConfiguration
+                .errorHandler(PropagatingErrorHandler.INSTANCE);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="event-processor-properties"><a class="anchor" href="#event-processor-properties"></a>Event processor properties</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>All properties are set per processor under <code>axon.eventhandling.processors.&lt;name&gt;.</code>, or as a default for all processors of a type under <code>axon.eventhandling.defaults.pooled.</code> and <code>axon.eventhandling.defaults.subscribing.</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 42.8572%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Applies to</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Both</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pooled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Type of the processor: <code>pooled</code> or <code>subscribing</code>. Not available as a default.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Both</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unset</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the bean to read events from. When unset, a pooled processor reads from the event store and a subscribing processor from the event bus.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>initial-segment-count</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pooled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>16</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of segments created when the processor starts for the first time.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>thread-count</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pooled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>4</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of threads used to process events.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>batch-size</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pooled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of events processed in a single batch.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>token-store</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pooled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unset</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the <code>TokenStore</code> bean. When unset, the bean named <code>tokenStore</code> is used, or the single <code>TokenStore</code> bean of the application.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>token-claim-interval</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pooled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>5000</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time to wait after a failed attempt to claim a token, in the unit of <code>token-claim-interval-time-unit</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>token-claim-interval-time-unit</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pooled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MILLISECONDS</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TimeUnit</code> of <code>token-claim-interval</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>claim-extension-threshold</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pooled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>5000</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time in milliseconds after which a work package extends the claim on its token when no events are handled.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>coordinator-claim-extension</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pooled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether the coordinator extends the claims of the work packages. Enable when event handling regularly takes longer than the claim timeout of the token store.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sequencing-policy</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pooled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unset</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the <code>SequencingPolicy</code> bean applied to components without a more specific policy.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>initial-token</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pooled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>default</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Position to start from when the processor has no token.
+One of <code>default</code> (the first position of the event stream), <code>first</code> (the first position of the event stream), <code>latest</code> (the latest position, so only events appended afterwards are handled), or an ISO-8601 instant, such as <code>2026-01-01T00:00:00Z</code>, to start from the position of the event stream at that moment.
+The named values are case-insensitive.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The application fails to start when <code>initial-token</code> is none of these.
+See <a href="../../events/event-processors/streaming/#initial_token_config" class="xref page">Initial token</a> for the programmatic configuration.</p>
 </div>
 </div>
 </div>
