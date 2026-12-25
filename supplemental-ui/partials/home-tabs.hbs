@@ -1,0 +1,53 @@
+{{!-- The views of Axoniq Clarity. They change by themselves, until the reader picks one. --}}
+<script>
+  (function () {
+    var box = document.querySelector('.home-tabs');
+    if (!box) return;
+    var all = Array.from(box.querySelectorAll('[role="tab"]'));
+    var panel = function (tab) { return document.getElementById(tab.getAttribute('aria-controls')); };
+    var siblings = function (tab) { return Array.from(tab.parentElement.children); };
+    // The tour: a tab that holds other tabs gives way to those
+    var tour = [];
+    all.forEach(function (tab) {
+      if (tab.parentElement.parentElement !== box) return;
+      var inner = Array.from(panel(tab).querySelectorAll('[role="tab"]'));
+      tour = tour.concat(inner.length ? inner : tab);
+    });
+    function show(tab) {
+      siblings(tab).forEach(function (t) {
+        t.setAttribute('aria-selected', t === tab);
+        t.tabIndex = t === tab ? 0 : -1;
+        panel(t).classList.toggle('is-shown', t === tab);
+      });
+    }
+    function go(tab) {
+      var outer = tab.closest('[role="tabpanel"]');
+      if (outer) show(document.getElementById(outer.getAttribute('aria-labelledby')));
+      show(tab);
+      tour.forEach(function (t) { t.classList.toggle('is-now', t === tab); });
+    }
+    function pick(tab) {
+      box.classList.remove('is-auto');
+      show(tab);
+      tab.focus();
+    }
+    all.forEach(function (tab) {
+      tab.addEventListener('click', function () { pick(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key], row = siblings(tab);
+        if (step) { e.preventDefault(); pick(row[(row.indexOf(tab) + step + row.length) % row.length]); }
+      });
+      // The line under the tab takes 3 seconds (home.css): when it is full, the next view comes
+      tab.addEventListener('animationend', function () {
+        if (box.classList.contains('is-auto')) go(tour[(tour.indexOf(tab) + 1) % tour.length]);
+      });
+    });
+    // Not on a phone: each view has its own height there, and the page below would move
+    var wide = matchMedia('(min-width: 761px)');
+    if (wide.matches && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      go(tour[0]);
+      box.classList.add('is-auto');
+      wide.addEventListener('change', function () { box.classList.remove('is-auto'); });
+    }
+  })();
+</script>
