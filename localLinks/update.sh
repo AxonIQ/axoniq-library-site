@@ -35,5 +35,6 @@ cloneOrPullMaster "axon-server-vm-image-build" "https://github.com/AxonIQ/axon-s
 cloneOrPullMaster "axoniq-platform" "https://github.com/AxonIQ/axoniq-platform.git" "main"
 cloneOrPullMaster "axoniq-playbook" "https://github.com/AxonIQ/axoniq-playbook.git" "main"
 cloneOrPullMaster "insights-server" "https://github.com/AxonIQ/insights-server.git" "main"
+cloneOrPullMaster "axoniq-clarity" "https://github.com/AxonIQ/axoniq-clarity.git" "main"
 
 echo "You should be up-to-date now!"

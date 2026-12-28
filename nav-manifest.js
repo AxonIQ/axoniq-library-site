@@ -8,6 +8,7 @@
 //   { componentGlob: '*-extension-reference' } — every matching component (auto)
 //   { ..., urlContains: ['/commands/', ...] }  — keep only entries under those paths
 //   { ..., excludeUrlContains: ['/reference'] } — drop entries under those paths
+//   { ..., groupByComponent: true, title: 'x' } — group under this title, not the component's
 // New pages appear automatically once they are in their repo's nav.adoc.
 
 module.exports = {
@@ -18,9 +19,9 @@ module.exports = {
         // The home nav's "Reference Guides" hub is dropped here — it's now its
         // own top-level section below.
         { component: 'home', excludeUrlContains: ['/home/reference'] },
-        // Tutorials nest under their own component title (matches breadcrumbs),
-        // e.g. "Building An Axon Framework Application From Scratch".
-        { component: 'axon-framework-5-getting-started', groupByComponent: true },
+        // Tutorials nest under a short title: their component titles are too long for the drawer.
+        { component: 'axon-workflow-getting-started', groupByComponent: true, title: 'Your first workflow' },
+        { component: 'axon-framework-5-getting-started', groupByComponent: true, title: 'Axon Framework 5' },
         { component: 'bikerental-demo', groupByComponent: true },
       ],
     },
@@ -35,6 +36,8 @@ module.exports = {
         { component: 'axon-server-reference', groupByComponent: true },
         { component: 'synapse-reference', groupByComponent: true },
         { component: 'axoniq-platform-reference', groupByComponent: true },
+        { component: 'axoniq-clarity-reference', groupByComponent: true },
+        { component: 'insights-server-reference', groupByComponent: true },
       ],
     },
     {
