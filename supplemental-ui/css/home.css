@@ -1,14 +1,15 @@
 /* The home page (layouts/home.hbs). Colors, fonts and radii come from axoniq-library-ui. */
 
 :root {
-  --home-new: var(--color-orange-700);
-  --home-new-bg: var(--color-orange-50);
-  --home-beta: var(--color-blue-700);
-  --home-beta-bg: var(--color-blue-50);
-  --home-grid: rgb(0 0 0 / .035);
-  --home-late: #d92d20;
-  --home-insert: #067647;
-  --home-update: #b54708;
+  /* First the light theme, then the dark theme */
+  --home-new: light-dark(var(--color-orange-700), #fdba74);
+  --home-new-bg: light-dark(var(--color-orange-50), rgb(249 115 22 / .16));
+  --home-beta: light-dark(var(--color-blue-700), #93c5fd);
+  --home-beta-bg: light-dark(var(--color-blue-50), rgb(59 130 246 / .18));
+  --home-grid: light-dark(rgb(0 0 0 / .035), rgb(255 255 255 / .038));
+  --home-late: light-dark(#d92d20, #f97066);
+  --home-insert: light-dark(#067647, #47cd89);
+  --home-update: light-dark(#b54708, #fdb022);
 
   /* The states in the figures: the same on light and dark */
   --home-ok: #2e90fa;
@@ -18,31 +19,6 @@
   --home-wait: #7a5af8;
 }
 
-html[data-theme="dark"] {
-  --home-new: #fdba74;
-  --home-new-bg: rgb(249 115 22 / .16);
-  --home-beta: #93c5fd;
-  --home-beta-bg: rgb(59 130 246 / .18);
-  --home-grid: rgb(255 255 255 / .038);
-  --home-late: #f97066;
-  --home-insert: #47cd89;
-  --home-update: #fdb022;
-}
-
-/* No choice of the reader: the theme of the system */
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme]) {
-    --home-new: #fdba74;
-    --home-new-bg: rgb(249 115 22 / .16);
-    --home-beta: #93c5fd;
-    --home-beta-bg: rgb(59 130 246 / .18);
-    --home-grid: rgb(255 255 255 / .038);
-  --home-late: #f97066;
-  --home-insert: #47cd89;
-  --home-update: #fdb022;
-  }
-}
-
 html:not([data-theme="dark"]) .is-home .is-dark { display: none; }
 html[data-theme="dark"] .is-home .is-light { display: none; }
 
@@ -50,9 +26,6 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
   html:not([data-theme]) .is-home .is-dark { display: revert; }
   html:not([data-theme]) .is-home .is-light { display: none; }
 }
-
-/* Lighter borders than the rest of the docs, in both themes */
-.is-home main { --color-border-primary: color-mix(in srgb, var(--color-text-primary) 6%, transparent); }
 
 .is-home main {
   container-type: inline-size;
@@ -68,25 +41,37 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
 
 /* The heading, from edge to edge: the grid on which the Axoniq logos are drawn */
 .is-home .home-hero {
+  position: relative;
   grid-row: 1 / span 2;
   box-sizing: border-box;
   width: 100cqw;
   height: 100%;
   min-height: 251px;
+  overflow: hidden;
   margin-left: calc(50% - 50cqw);
-  border-bottom: 1px solid var(--color-border-primary);
+  border-bottom: 1px solid var(--color-border-subtle);
 
   /* The grid fades out behind the text; the line at the bottom stays */
   mask:
     linear-gradient(#000, #000) bottom / 100% 1px no-repeat,
     linear-gradient(to right, #000, rgb(0 0 0 / .2) calc(50% - 280px) calc(50% + 280px), #000);
 
+  & > svg { display: block; width: 100%; height: 100%; }
   & pattern rect { fill: none; stroke: var(--home-grid); }
 
+  /* A product logo in one color, on 5 by 3 cells left or right of the text */
   & .home-mark {
-    fill: var(--color-text-primary);
+    position: absolute;
+    top: 75px;
+    left: calc(50% - 450px);
+    width: 75px;
+    height: 75px;
+    background: var(--color-text-primary);
+    mask: center / 100% 100% no-repeat;
     opacity: 0;
     animation: home-mark 20s calc(var(--i) * 4s - 2s) infinite both;
+
+    &:nth-of-type(even) { left: calc(50% + 375px); }
   }
 
   & .home-cells rect {
@@ -97,10 +82,6 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
 }
 
 /* Each mark comes up out of the grid, and goes back */
-@container (max-width: 940px) {
-  .is-home .home-hero .home-mark { display: none; }
-}
-
 @keyframes home-mark {
   0%, 40%, 100% { opacity: 0; }
   8%, 30% { opacity: .06; }
@@ -265,7 +246,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     /* The line between the title and the list, 16px from the text on both sides */
     & > .sectionbody > .paragraph {
       padding-bottom: 16px;
-      border-bottom: 1px solid var(--color-border-primary);
+      border-bottom: 1px solid var(--color-border-subtle);
     }
 
     /* The padding of a tile and of the icon's box, so that the icon lines up with the heading */
@@ -295,7 +276,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     right: 0;
     bottom: 0;
     width: calc(200% + 32px);
-    border-bottom: 1px solid var(--color-border-primary);
+    border-bottom: 1px solid var(--color-border-subtle);
   }
 
   /* One link with an arrow */
@@ -324,7 +305,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     grid-template-columns: minmax(0, 13fr) minmax(0, 10fr);
     margin-bottom: 32px;
     overflow: hidden;
-    border: 1px solid var(--color-border-primary);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-xl);
 
     & > .sectionbody { display: contents; }
@@ -371,7 +352,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
       line-height: 19px;
     }
 
-    & .listingblock { border-top: 1px solid var(--color-border-primary); }
+    & .listingblock { border-top: 1px solid var(--color-border-subtle); }
 
     & .listingblock > .content {
       box-sizing: border-box;
@@ -395,7 +376,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
   & .home-steps {
     margin: 0;
     padding: 20px 24px;
-    border-top: 1px solid var(--color-border-primary);
+    border-top: 1px solid var(--color-border-subtle);
     font-size: 13px;
     line-height: 20px;
     color: var(--color-text-tertiary);
@@ -423,7 +404,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
   /* The workflow while it runs. Each step is beside its own lines of code: three lines of 20px. */
   & .home-steps {
     list-style: none;
-    border-left: 1px solid var(--color-border-primary);
+    border-left: 1px solid var(--color-border-subtle);
 
     & li {
       --dot: var(--home-done);
@@ -473,7 +454,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    border-top: 1px solid var(--color-border-primary);
+    border-top: 1px solid var(--color-border-subtle);
     font-size: 13px;
     line-height: 20px;
     color: var(--color-text-tertiary);
@@ -490,7 +471,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     display: flex;
     gap: 4px;
     padding: 8px 16px;
-    border-bottom: 1px solid var(--color-border-primary);
+    border-bottom: 1px solid var(--color-border-subtle);
     background: var(--color-bg-primary);
 
     & button {
@@ -513,17 +494,6 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     }
   }
 
-  /* The time until the next view */
-  & .home-tabs.is-auto .is-now::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 2px;
-    background: var(--color-text-quaternary);
-    transform-origin: left;
-    animation: home-tab 3s linear both;
-  }
-
   & .home-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
 
   & .home-panel {
@@ -539,11 +509,11 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
   & .home-tabs > .home-panels > .home-panel { padding: 20px 24px 24px; }
 
   & .home-table {
-    border: 1px solid var(--color-border-primary);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-lg);
     background: var(--color-bg-primary);
 
-    & li + li { border-top: 1px solid var(--color-border-primary); }
+    & li + li { border-top: 1px solid var(--color-border-subtle); }
   }
 
   /* One request */
@@ -560,7 +530,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
   & .home-facts {
     display: flex;
 
-    & div + div { margin-left: 20px; padding-left: 20px; border-left: 1px solid var(--color-border-primary); }
+    & div + div { margin-left: 20px; padding-left: 20px; border-left: 1px solid var(--color-border-subtle); }
     & dt { font-size: 12px; font-weight: 400; color: inherit; }
     & dd { font-weight: 500; color: var(--color-text-primary); }
 
@@ -580,7 +550,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     gap: 0 24px;
     margin: 14px -24px 20px;
     padding: 0 24px;
-    border-bottom: 1px solid var(--color-border-primary);
+    border-bottom: 1px solid var(--color-border-subtle);
 
     & button {
       position: relative;
@@ -608,11 +578,27 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     }
   }
 
-  /* While the views change by themselves, the line fills */
-  & .home-tabs.is-auto .home-views .is-now {
-    border-color: var(--color-border-strong);
+  /* The time until the next view: when the line is full, home.js shows it.
+     Not on a phone: each view has its own height there, and the page below would move. */
+  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+    & .home-tabs .is-now::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      background: var(--color-text-quaternary);
+      transform-origin: left;
+      animation: home-tab var(--stay) linear both;
+    }
 
-    &::after { bottom: -2px; background: var(--color-text-primary); }
+    & .home-tabs .home-views .is-now {
+      border-color: var(--color-border-strong);
+
+      &::after { bottom: -2px; background: var(--color-text-primary); }
+    }
+
+    /* A keyboard user keeps the focus: it would be lost in a view that goes away */
+    & .home-tabs:has(:focus-visible) .is-now::after { animation-play-state: paused; }
   }
 
   /* References, database changes */
@@ -642,7 +628,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     }
 
     & th { font-size: 12px; }
-    & td { border-top: 1px solid var(--color-border-primary); }
+    & td { border-top: 1px solid var(--color-border-subtle); }
   }
 
   & .is-changes td:last-child { font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
@@ -672,14 +658,14 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 
-    & li + li { border-top: 1px solid var(--color-border-primary); }
+    & li + li { border-top: 1px solid var(--color-border-subtle); }
     & p { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 10px 16px; }
 
     & dl div {
       display: grid;
       grid-template-columns: 110px minmax(0, 1fr);
       padding: 8px 16px;
-      border-top: 1px solid var(--color-border-primary);
+      border-top: 1px solid var(--color-border-subtle);
     }
 
     & dt { font-weight: 400; color: inherit; }
@@ -695,7 +681,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
       align-self: stretch;
       padding: 9px 16px;
       overflow: hidden;
-      border-right: 1px solid var(--color-border-primary);
+      border-right: 1px solid var(--color-border-subtle);
       white-space: nowrap;
       text-overflow: ellipsis;
     }
@@ -721,7 +707,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     margin: 0 36px;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
-    background: repeating-linear-gradient(to right, var(--color-border-primary) 0 1px, transparent 1px calc((100% - 1px) / 4));
+    background: repeating-linear-gradient(to right, var(--color-border-subtle) 0 1px, transparent 1px calc((100% - 1px) / 4));
 
     & > i { position: absolute; top: 50%; border-top: 1px dashed var(--color-text-quaternary); }
 
@@ -752,7 +738,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
 
   /* Processes */
   & .is-processes {
-    margin: 10px 0 20px !important;
+    margin: 10px 0 20px;
 
     & li {
       display: grid;
@@ -766,7 +752,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     & .is-failed b { color: var(--home-late); }
   }
 
-  & .is-processes:last-child { margin-bottom: 0 !important; }
+  & .is-processes:last-child { margin-bottom: 0; }
 
   /* Business events */
   & .home-cards {
@@ -778,7 +764,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     & li {
       position: relative;
       padding: 12px 16px 14px;
-      border: 1px solid var(--color-border-primary);
+      border: 1px solid var(--color-border-subtle);
       border-radius: var(--radius-lg);
       background: var(--color-bg-primary);
     }
@@ -812,7 +798,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     & .ulist { grid-column: 2; grid-row: 1 / span 4; }
   }
 
-  & .home-row + .home-row { border-top: 1px solid var(--color-border-primary); }
+  & .home-row + .home-row { border-top: 1px solid var(--color-border-subtle); }
 
   & .is-start ul {
     display: grid;
@@ -889,7 +875,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
       & > .sectionbody > .ulist {
         margin-top: 16px;
         padding-top: 16px;
-        border-top: 1px solid var(--color-border-primary);
+        border-top: 1px solid var(--color-border-subtle);
       }
     }
   }
@@ -906,7 +892,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
   .is-home .doc {
     grid-template-columns: minmax(0, 1fr);
 
-    & > h1.page { margin-top: 36px; font-size: min(6vw, 30px); } /* each sentence on one line */
+    & > h1.page { margin-top: 36px; font-size: min(6vw, 30px); } /* the first sentence on one line */
     & #preamble .paragraph p { margin-bottom: 36px; font-size: 16px; }
     & #preamble br { display: none; }
     & .home-group { padding: 32px 0 0; }
@@ -919,7 +905,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     & .is-browse ul li p > a:has(strong), & .is-browse ul li p > strong { flex-basis: calc(100% + 44px); }
     & .is-browse ul li p > a:not(:has(strong)) { position: relative; left: -10px; }
 
-    /* As high as the view that shows: here the views don't change by themselves (home-tabs.hbs) */
+    /* As high as the view that shows */
     & .home-panel:not(.is-shown) { display: none; }
     & .home-tabs > .home-panels > .home-panel { padding: 16px; }
     & .home-tablist { padding-inline: 8px; gap: 2px; }
@@ -933,6 +919,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
     & :is(.is-references, .is-changes) td:last-child { hyphens: manual; white-space: normal; }
     & .home-track { font-size: 11px; }
     & .home-track .is-in span { padding-right: 3px; }
+    & .home-track .is-short span { position: absolute; right: 100%; padding: 0 6px; color: var(--color-text-tertiary); background: var(--color-bg-primary); }
     & .home-facts { white-space: nowrap; }
     & .home-facts div + div { margin-left: 10px; padding-left: 10px; }
     & .home-facts .is-ok::before { margin-right: 6px; }
@@ -942,7 +929,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
       & .home-axis { display: none; }
       & li { display: block; height: auto; border-top: 0; }
       & li > :first-child { display: block; padding-bottom: 0; border: 0; }
-      & li + li + li { border-top: 1px solid var(--color-border-primary); }
+      & li + li + li { border-top: 1px solid var(--color-border-subtle); }
       & .home-track { display: block; height: 38px; margin: 0 16px; }
     }
 
@@ -959,7 +946,7 @@ html[data-theme="dark"] .is-home .is-light { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-home .doc * { transition: none !important; }
+  .is-home main { --dur-fast: 0s; --dur-med: 0s; }
   .is-home .home-hero .home-mark { animation: none; }
   .is-home .home-hero .home-mark:nth-of-type(-n + 2) { opacity: .05; }
 }
