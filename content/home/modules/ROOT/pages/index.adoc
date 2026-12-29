@@ -53,22 +53,9 @@ Reserve the stock, start the payment, wait 15 minutes for the confirmation. You 
 [.home-more]
 xref:axon-workflow-getting-started::index.adoc[Start the tutorial]
 
-[source,java]
+[source,java,indent=0]
 ----
-@Workflow(idProperty = "orderId", startOnEventName = "OrderPlaced")
-public void execute(SimpleWorkflowContext workflow) {
-
-    workflow.awaitExecute("reserveStock", Boolean.class,
-            InventoryService::reserveStock);
-
-    workflow.awaitExecute("initiatePayment", Boolean.class,
-            PaymentService::initiatePayment);
-
-    workflow.awaitEvent("awaitPayment", PaymentConfirmed.class,
-            associate(payloadProperty("orderId"),
-                    equalsTo(workflow.workflowPayload().get("orderId"))),
-            step -> step.timeout(Duration.ofMinutes(15)));
-}
+include::axon-framework-reference:workflows:example$workflows/overview/OrderFulfillmentWorkflow.java[tag=execute-method]
 ----
 
 ++++
