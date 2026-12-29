@@ -1017,7 +1017,26 @@ By default, the tag key matches the field name, but you can override it by speci
 <p>When an <code>OrderPlacedEvent</code> is appended, the <code>TagResolver</code> automatically extracts <code>orderId</code> and <code>region</code> as tags from the annotated fields.</p>
 </div>
 <div class="paragraph">
-<p>The <code>@EventTag</code> annotation can also be placed on methods, and it can be repeated to derive several tags from the same member.</p>
+<p>The <code>@EventTag</code> annotation can also be placed on methods without parameters that return a value, such as a getter.
+It can be repeated to derive several tags from the same member.
+Inherited fields and methods count too, including the methods of an interface, but not its constants.
+To give every event of a class the same tag, annotate a static constant of that class.
+An <a href="../infrastructure/#aggregatebasedjpaeventstorageengine" class="xref page">aggregate-based event store</a> accepts one tag per event.</p>
+</div>
+<div class="paragraph">
+<p>The value of a tag is the <code>toString()</code> of the annotated value.
+An <code>Iterable</code> or a <code>Map</code> results in a tag for each element or entry instead, and a <code>null</code> value in no tag.
+Event criteria find an event by the exact text of its tags.
+So annotate values whose <code>toString()</code> returns the same text for equal values.
+Without its own <code>toString()</code>, a class usually returns a different text for each instance.</p>
+</div>
+<div class="paragraph">
+<p>Annotate either a field or its getter.
+When both are annotated and their values differ, the event can get a tag for each value.</p>
+</div>
+<div class="paragraph">
+<p>To change the value of an inherited tag in a subclass, assign the inherited field, or override the annotated getter.
+When the subclass declares the field again and annotates it too, the event gets the values of both fields.</p>
 </div>
 <div class="paragraph">
 <p>When the same tag occurs in many events, you can define your own annotation and meta-annotate it with <code>@EventTag</code>:</p>
