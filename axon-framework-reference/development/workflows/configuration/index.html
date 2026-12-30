@@ -808,7 +808,8 @@ Subscribing processors, including Axon Server persistent streams, cannot back wo
 <p>The processor claims its segments in the unnamed <code>TokenStore</code> component of your application.
 Register a durable store, for example <code>JpaTokenStore</code>, as an unnamed component.
 Without one, the engine falls back to an in-memory token store and logs a warning.
-Claims then stay inside the process, so run a single node only.</p>
+Claims then stay inside the process, so run a single node only.
+A <a href="#workflow-index">workflow index</a> that stores its rows belongs in the database of this token store.</p>
 </div>
 </div>
 <div class="sect2">
@@ -833,13 +834,18 @@ Only the initial segment count is applied to a new token store. To change it lat
 Every event an instance appends carries an append condition on its workflow id.
 A node that lost its claim without noticing has its append rejected, logs a warning, and stops that instance.</p>
 </div>
+<div class="paragraph">
+<p>On every segment claim, the node learns from the <a href="#workflow-index">workflow index</a> which workflow instances of the segment are running and which waits are open.
+The default workflow index sources both from the event store, for all segments.
+A workflow index that stores its rows reads only those of the claimed segment.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="snapshots"><a class="anchor" href="#snapshots"></a>Snapshots</h3>
 <div class="paragraph">
 <p>The engine sources three event-sourced entities: the list of running workflows, the state of each workflow instance, and the list of open waits.
 Without snapshots, a node that takes over replays the full event history of each.
-A node loads both lists on every segment claim, so a node that claims many segments replays that history once per segment.
+With the default <a href="#workflow-index">workflow index</a>, a node loads both lists on every segment claim, so a node that claims many segments replays that history once per segment.
 Snapshots are off by default.
 Enable them on the <code>WorkflowConfigurer</code>:</p>
 </div>
@@ -940,11 +946,294 @@ While a wake fails, the segment of the workflow keeps its stored token, so its e
 <div class="paragraph">
 <p>Hibernation trades memory for load time, because every wake replays the history of the workflow.
 It is thus recommended to only enable hibernation for workflows that may wait for days, weeks, or months.
-Keep it disabled for many short-lived workflows, or for workflows with short timeouts, because they would load again and again otherwise.
-After a restart, or when a node claims a segment, the engine replays every unfinished workflow of that segment, which then hibernates again at the same wait.</p>
+Keep it disabled for many short-lived workflows, or for workflows with short timeouts, because they would load again and again otherwise.</p>
+</div>
+<div class="paragraph">
+<p>A restart or a segment claim keeps hibernated workflows out of memory, instead of replaying them, with a <a href="#workflow-index">workflow index</a> that stores its rows in the database of the token store.
+This also holds after a crash.
+In every other setup, after a restart or when a node claims a segment, the engine replays every unfinished workflow of that segment, which then hibernates again at the same wait.</p>
 </div>
 <div class="paragraph">
 <p>Hibernation relies on the workflow body being deterministic, like every replay does.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="workflow-index"><a class="anchor" href="#workflow-index"></a>Workflow index</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>When a node claims a segment, the engine must learn three things: which workflow instances of that segment are running, which waits are open, and which workflows are hibernated.
+It asks the workflow index.</p>
+</div>
+<div class="paragraph">
+<p>The default is the <code>EventSourcedWorkflowIndex</code>, which sources the list of running workflows and the list of open waits from the event store.
+It needs no tables and works with every token store.
+Both lists hold all segments, so the cost of a segment claim grows with the whole application, not with the claimed segment.
+It does not know which workflows are hibernated, so a segment claim loads them into memory again.</p>
+</div>
+<div class="paragraph">
+<p>The other workflow indexes store rows: one row per running workflow and one row per open wait.
+A segment claim reads only the rows of its own segment, and then the few wait and lifecycle events published after its stored token.
+The engine writes the rows that changed each time the processor stores its token.
+The events stay the source of truth.</p>
+</div>
+<div class="paragraph">
+<p>In a Spring Boot application, choose one with a property, see <a href="#spring-boot">Spring Boot</a>.
+Without Spring Boot, register it on the <code>WorkflowConfigurer</code>, as shown below.
+A <code>WorkflowIndex</code> writing to a table pays off most with many running workflows, with many segments, and with <a href="#hibernation">hibernated workflows</a> that must stay out of memory after a crash.</p>
+</div>
+<div class="sect2">
+<h3 id="_choosing_a_workflow_index"><a class="anchor" href="#_choosing_a_workflow_index"></a>Choosing a workflow index</h3>
+<div class="paragraph">
+<p>One workflow index serves every <code>WorkflowModule</code> of the application.
+There are four workflow indexes.
+A workflow index you register on the <code>WorkflowConfigurer</code> replaces the default:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Workflow index</th>
+<th class="tableblock halign-left valign-top">Keeps its rows</th>
+<th class="tableblock halign-left valign-top">Use it with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EventSourcedWorkflowIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nowhere, it reads the event store</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Any token store, the default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JpaWorkflowIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">In a database, through JPA</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A <code>JpaTokenStore</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JdbcWorkflowIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">In a database, through JDBC</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A <code>JdbcTokenStore</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>InMemoryWorkflowIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">In memory, on one node</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tests, and a single node with an <code>InMemoryTokenStore</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Choose the JPA or the JDBC workflow index when restarts or failovers take long.
+Both keep their rows in the same tables, so an application can switch between them.
+The in-memory workflow index loses its rows when the application stops, so every start builds them again.</p>
+</div>
+<div class="paragraph">
+<p><code>JpaWorkflowIndex</code> keeps the rows in a database through JPA:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var transactions = new JpaTransactionalExecutorProvider(entityManagerFactory);   <i class="conum" data-value="1"></i><b>(1)</b>
+
+WorkflowConfigurer.create()
+                  .registerWorkflowIndex(config -&gt; new JpaWorkflowIndex(
+                          transactions,
+                          config.getComponent(GeneralConverter.class)
+                  ))
+                  .componentRegistry(registry -&gt; registry.registerComponent(
+                          TokenStore.class,
+                          config -&gt; new JpaTokenStore(
+                                  transactions,
+                                  config.getComponent(GeneralConverter.class),
+                                  JpaTokenStoreConfiguration.DEFAULT
+                          )
+                  ));</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>The <code>JpaWorkflowIndex</code> uses the <code>TransactionalExecutorProvider</code> of the token store, so a write of rows joins the transaction that stores the token.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><code>JdbcWorkflowIndex</code> keeps the rows in a database through JDBC:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var transactions = new JdbcTransactionalExecutorProvider(dataSource);           <i class="conum" data-value="1"></i><b>(1)</b>
+
+WorkflowConfigurer.create()
+                  .registerWorkflowIndex(config -&gt; new JdbcWorkflowIndex(
+                          transactions,
+                          config.getComponent(GeneralConverter.class),
+                          JdbcWorkflowIndexConfiguration.DEFAULT                 <i class="conum" data-value="2"></i><b>(2)</b>
+                  ))
+                  .componentRegistry(registry -&gt; registry.registerComponent(
+                          TokenStore.class,
+                          config -&gt; new JdbcTokenStore(
+                                  transactions,
+                                  config.getComponent(GeneralConverter.class),
+                                  JdbcTokenStoreConfiguration.DEFAULT
+                          )
+                  ));</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>The <code>JdbcWorkflowIndex</code> uses the <code>TransactionalExecutorProvider</code> of the token store, so a write of rows joins the transaction that stores the token.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>The default configuration, with the default table and column names.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>A write of rows joins the transaction of the token only when the unit of work of the processor binds a JDBC connection to its processing context, as the Spring transaction manager does.</p>
+</div>
+<div class="paragraph">
+<p><code>InMemoryWorkflowIndex</code> keeps the rows in memory.
+Use it in tests, and in an application that runs on a single node with an in-memory token store.
+Its rows are lost when the application stops, and nodes do not share them.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">WorkflowConfigurer.create()
+                  .registerWorkflowIndex(config -&gt; new InMemoryWorkflowIndex());</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="workflow-index-tables"><a class="anchor" href="#workflow-index-tables"></a>Tables</h3>
+<div class="paragraph">
+<p><code>JpaWorkflowIndex</code> keeps its rows in the tables of two entities from the package <code>io.axoniq.framework.workflow.index.jpa</code>.
+Add both entities to the persistence unit that the <code>JpaWorkflowIndex</code> uses.
+<code>JdbcWorkflowIndex</code> uses the same tables and columns, named by a <code>WorkflowIndexSchema</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Entity</th>
+<th class="tableblock halign-left valign-top">One row per</th>
+<th class="tableblock halign-left valign-top">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkflowIndexEntry</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Running workflow</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the workflow module, the workflow id, the segment key, and the time a hibernated workflow wakes at.
+A row under the workflow module name <code>__config</code> marks the workflow module named by its workflow id as initialized.
+Without this row, the segment claims of that module source both lists, see <a href="#workflow-index-initialization">Initialization</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkflowIndexWaitEntry</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open wait</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the workflow module, the workflow id, the step name, the segment key, the event name, and the associations of the wait.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A row holds a module name and a workflow id of at most 255 characters, a step name of at most 1024 characters, and at most 10,000 bytes of associations per wait.
+A database that enforces these lengths rejects a longer value, and the segment then fails to store its token.</p>
+</div>
+<div class="paragraph">
+<p>The <code>JdbcWorkflowIndex</code> does not create its tables.
+Create them with your migration tool, or once with <code>createSchema</code> and a <code>WorkflowIndexTableFactory</code>, such as the <code>GenericWorkflowIndexTableFactory</code> or the <code>PostgresWorkflowIndexTableFactory</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">workflowIndex.createSchema(PostgresWorkflowIndexTableFactory.INSTANCE, null)
+             .orTimeout(30, TimeUnit.SECONDS)
+             .join();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The default names of <code>WorkflowIndexSchema</code> are those the JPA entities get without a naming strategy.
+Under a naming strategy that renames them, such as the default one of Spring Boot, the JPA tables get other names, for example <code>workflow_index_entry</code>.
+To share the tables then, give the <code>WorkflowIndexSchema</code> the names that naming strategy produces.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_database_of_the_token_store"><a class="anchor" href="#_database_of_the_token_store"></a>Database of the token store</h3>
+<div class="paragraph">
+<p>The rest of this section is about a workflow index that stores its rows.
+The default event store based format stores nothing additionally next to the event, so none of these rules apply to it.</p>
+</div>
+<div class="paragraph">
+<p>The workflow index must be in the database of the token store.
+The engine writes the rows in the transaction of the token, so the rows and the token are committed together.
+For this, the processor must run its unit of work in a transaction of that database.
+Storing the token checks that the node still owns the segment, so a node that lost its segment claim writes nothing.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Do not use a workflow index in another database than the token store.
+A <code>MongoTokenStore</code> is not supported: the application does not start with both.
+Keep the default workflow index instead, or file a feature request for a <code>MongoWorkflowIndex</code> when desired.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="workflow-index-initialization"><a class="anchor" href="#workflow-index-initialization"></a>Initialization</h3>
+<div class="paragraph">
+<p>A workflow index that stores its rows starts empty, while workflows may be running already.
+That happens when an application switches from the default workflow index to one that stores its rows, and on every start with an <code>InMemoryWorkflowIndex</code>.
+Until a workflow module is initialized, the workflow index loads nothing for it, and a segment claim sources both lists, as the default workflow index does.
+That segment claim then initializes the workflow index for the whole module: it adds the rows of every running workflow and open wait, and marks the module initialized.
+From then on, a segment claim reads the rows of its segment, and the events after the token of the segment.</p>
+</div>
+<div class="paragraph">
+<p>The rows of that first segment claim hold no wake times.
+So the segment claims of that first start load every running workflow into memory, including the hibernated ones.
+Those workflows hibernate again, and the engine then stores their wake times.</p>
+</div>
+<div class="sect3">
+<h4 id="workflow-index-upgrades"><a class="anchor" href="#workflow-index-upgrades"></a>Upgrades and token resets</h4>
+<div class="paragraph">
+<p>The token of a segment is the position of its rows: the engine writes the rows an event changes before the processor stores a token past that event.
+A node with the default workflow index would move the token past events whose changes the rows do not hold.
+So every node that runs a workflow module must use the same workflow index:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A rolling change from the default workflow index to one that stores its rows is not supported.
+Stop every node first, then start the nodes with the new workflow index.
+Their first segment claims initialize it.</p>
+</li>
+<li>
+<p>To go back to the default workflow index and return later, empty the tables before you return.</p>
+</li>
+<li>
+<p>An application that resets the tokens of the workflow processor must empty the tables of the workflow index too.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A workflow module with a workflow index that stores its rows refuses to start when its processor could store a token past changes the rows do not hold.
+That is the case when the processor has event handling components of its own, uses another progress strategy, keeps its tokens in an <code>InMemoryTokenStore</code> while the workflow index survives a restart, or keeps its tokens in any other token store while the workflow index is an <code>InMemoryWorkflowIndex</code>.</p>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -1042,14 +1331,14 @@ The history processor uses the same properties under <code>axon.workflow.history
 <td class="tableblock halign-left valign-top"><p class="tableblock">Whether snapshots are taken.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>running-workflows.after-events</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>50</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Number of sourced events after which the list of running workflows is snapshotted.</p></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>workflow-state.after-events</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>50</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Number of sourced events after which the state of a workflow instance is snapshotted.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>running-workflows.after-events</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>50</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of sourced events after which the list of running workflows is snapshotted.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>wait-associations.after-events</code></p></td>
@@ -1058,6 +1347,37 @@ The history processor uses the same properties under <code>axon.workflow.history
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The <a href="#workflow-index">workflow index</a> is configured with <code>axon.workflow.index.*</code> properties.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>store</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>event-store</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>event-store</code> reads the event store on every segment claim. <code>jpa</code> registers a <code>JpaWorkflowIndex</code> on the <code>EntityManagerFactory</code> of the application, with its two entities in the persistence unit. <code>jdbc</code> registers a <code>JdbcWorkflowIndex</code> on the <code>DataSource</code> of the application.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Choose the workflow index that fits the token store: <code>jpa</code> with a <code>JpaTokenStore</code>, <code>jdbc</code> with a <code>JdbcTokenStore</code>.
+Spring Boot does not create the tables of a <code>JdbcWorkflowIndex</code>, see <a href="#workflow-index-tables">Tables</a>.
+For the JDBC approach, a <code>WorkflowIndexSchema</code> bean of the application renames its tables and columns.
+An application that defines its own <code>WorkflowIndex</code> bean replaces all of them.
+Changing this property follows the rules of <a href="#workflow-index-upgrades">Upgrades and token resets</a>.</p>
+</div>
 <div class="paragraph">
 <p>See <a href="#running-on-several-nodes">Running on several nodes</a> for the token store, failover and snapshots, and <a href="#performance-tuning">Performance tuning</a> for choosing the processor values.</p>
 </div>
@@ -1110,6 +1430,24 @@ Each checkpoint can take longer to reach a safe point, because a batch touches m
 A positive checkpoint interval forwards at most one request per segment within that interval, so the workflows are asked to reach a safe point less often under load.
 The stored position then lags by at most the events of one interval, and those events are processed again after a crash.
 The interval is in milliseconds. It defaults to <code>0</code>, which forwards every request.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_segment_claims"><a class="anchor" href="#_segment_claims"></a>Segment claims</h3>
+<div class="paragraph">
+<p>With the event store based workflow index, every segment claim loads the list of running workflows and the list of open waits, which hold all segments.
+The time and memory of a restart or a failover then grow with the number of segments and with the number of workflows of the whole application.
+With a <a href="#workflow-index">workflow index</a> that stores its rows, a segment claim reads only the rows of its own segment.
+Choose one when restarts or failovers take long.</p>
+</div>
+<div class="paragraph">
+<p>Enable <a href="#snapshots">snapshots</a> as well.
+A snapshot shortens the load of a single workflow instance, which no workflow index does.
+It also shortens the load of both lists.</p>
+</div>
+<div class="paragraph">
+<p>With a workflow index that stores its rows, each stored token also writes the rows that changed since the token before it.
+A larger batch size or a checkpoint interval groups more changes into one write.</p>
 </div>
 </div>
 <div class="sect2">
