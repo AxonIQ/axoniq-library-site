@@ -759,7 +759,37 @@ Alert on these well before they reach the configured limits, so that a rising qu
 <div class="sectionbody">
 <div class="paragraph">
 <p>Dead-letter queue configuration happens through the <code>DeadLetterQueueConfiguration</code> class, which provides a fluent API for enabling and customizing the queue.
-<code>DeadLetterQueueConfiguration</code> is a configuration extension of the <code>PooledStreamingEventProcessorConfiguration</code>, so you register it using the <code>extend</code> method, passing <code>DeadLetterQueueConfiguration.class</code> together with a supplier that builds the configuration.</p>
+<code>DeadLetterQueueConfiguration</code> is a configuration extension of the <code>EventProcessorConfiguration</code>, so you register it using the <code>extend</code> method, passing <code>DeadLetterQueueConfiguration.class</code> together with a supplier that builds the configuration.
+As an extension of the <code>EventProcessorConfiguration</code>, it supports both the pooled streaming event processors and subscribing event processors.</p>
+</div>
+<div class="paragraph">
+<p>The examples below use a pooled streaming processor.
+When you use the subscribing processor instead, because you&#8217;re for example using <a href="../connector/persistent-streams/#_persistent_streams_and_the_dead_letter_queue" class="xref page">persistent streams</a>, you can use <code>EventProcessorModule.subscribing(&#8230;&#8203;)</code> and its <code>customized</code> method in the same way.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="title">Effect on the sender of a command</div>
+<div class="paragraph">
+<p>Whether a failing event handler affects the sender of a command depends on the event source of the <code>SubscribingEventProcessor</code>.</p>
+</div>
+<div class="paragraph">
+<p>When the source is the <code>EventStore</code>, the processor handles an event in the thread that publishes it.
+Without a dead-letter queue, a failing event handler therefore fails the command that published the event.
+With the dead-letter queue enabled, the failed event is parked and the command succeeds.
+This also applies when you enable the queue through shared defaults or through the <code>dlq.enabled</code> property of a subscribing processor.</p>
+</div>
+<div class="paragraph">
+<p>When the source is a <code>SubscribableEventSource</code> with its own threading, such as a persistent stream or Kafka, events are handled on the threads of that source.
+The publisher of the event is not involved in handling it, so enabling the dead-letter queue does not change what the sender of a command sees.</p>
+</div>
+</td>
+</tr>
+</table>
 </div>
 <div id="_tabs_1" class="openblock tabs is-loading">
 <div class="content">
@@ -947,6 +977,21 @@ Before processing each event, it checks this cache to determine whether the even
 This avoids a database round-trip for every healthy event that is <em>not</em> dead-lettered.
 Internally, the dead-letter queue is wrapped with a <code>CachingSequencedDeadLetterQueue</code> to provide this optimization.</p>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="title">Pooled streaming processors only!</div>
+<div class="paragraph">
+<p>Note that the cache is <strong>only</strong> used by pooled streaming processors. A subscribing processor does not claim segments and as such this setting is ignored.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
 <p>Size the cache to match the maximum number of distinct failing sequences you expect at any given time.
 Increase it if you regularly have more concurrent failing sequences than the default of 1024.
@@ -1029,7 +1074,11 @@ To set the capacity limits, supply a custom <code>SequencedDeadLetterQueueFactor
 </table>
 </div>
 <div class="paragraph">
-<p>You can set dead-letter queue defaults that apply to all pooled streaming processors, which individual processors can then override:</p>
+<p>You can set dead-letter queue defaults that apply to all processors of one type, which individual processors can then override.
+Defaults set through <code>defaults</code> directly on <code>eventProcessing(&#8230;&#8203;)</code> apply to both types of processor.</p>
+</div>
+<div class="paragraph">
+<p>The following example sets the defaults for pooled streaming processors:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1076,6 +1125,7 @@ For example, if <code>assigningHandlers</code> matches beans <code>orderProjecti
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import io.axoniq.framework.messaging.eventhandling.deadletter.DeadLetterQueueConfiguration;
+import io.axoniq.framework.messaging.eventhandling.deadletter.SequencedDeadLetterQueueFactory;
 import org.axonframework.extension.spring.config.EventProcessorDefinition;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -1084,7 +1134,7 @@ import org.springframework.context.annotation.Configuration;
 public class ProcessorConfig {
 
     @Bean
-    EventProcessorDefinition orderProcessor() {
+    EventProcessorDefinition orderProcessor(SequencedDeadLetterQueueFactory factory) {
         return EventProcessorDefinition.pooledStreaming("order-processor")
                 .assigningHandlers(descriptor -&gt;
                         descriptor.beanName().startsWith("order"))
@@ -1092,10 +1142,17 @@ public class ProcessorConfig {
                         .extend(DeadLetterQueueConfiguration.class,
                                 () -&gt; new DeadLetterQueueConfiguration()
                                         .enabled()
+                                        .factory(factory)
                                         .cacheMaxSize(2048)));
     }
 }</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The <code>DeadLetterQueueConfiguration</code> registered here replaces the one Spring Boot prepared for the processor, including its JPA, JDBC or MongoDB factory.
+Pass the auto-configured <code>SequencedDeadLetterQueueFactory</code> bean to <code>factory(&#8230;&#8203;)</code>, as the example does.
+Without a factory, the queue is kept in memory and its dead letters are lost when the application restarts.
+This is especially harmful with <a href="../connector/persistent-streams/#_persistent_streams_and_the_dead_letter_queue" class="xref page">persistent streams</a>: Axon Server has already acknowledged the failed event, so it never redelivers it.</p>
 </div>
 <div class="paragraph">
 <p>Properties-based DLQ configuration (<code>axon.eventhandling.processors.&lt;name&gt;.dlq.enabled=true</code>) is applied <em>before</em> the <code>EventProcessorDefinition</code> customization.
@@ -1499,6 +1556,7 @@ public class AxonConfig {
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import io.axoniq.framework.messaging.eventhandling.deadletter.DeadLetterQueueConfiguration;
+import io.axoniq.framework.messaging.eventhandling.deadletter.SequencedDeadLetterQueueFactory;
 import org.axonframework.extension.spring.config.EventProcessorDefinition;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -1507,7 +1565,7 @@ import org.springframework.context.annotation.Configuration;
 public class ProcessorConfig {
 
     @Bean
-    EventProcessorDefinition myProcessor() {
+    EventProcessorDefinition myProcessor(SequencedDeadLetterQueueFactory factory) {
         return EventProcessorDefinition.pooledStreaming("my-processor")
                 .assigningHandlers(descriptor -&gt;
                         descriptor.beanName().startsWith("my"))
@@ -1515,10 +1573,14 @@ public class ProcessorConfig {
                         .extend(DeadLetterQueueConfiguration.class,
                                 () -&gt; new DeadLetterQueueConfiguration()
                                         .enabled()
+                                        .factory(factory)
                                         .enqueuePolicy(new CustomEnqueuePolicy())));
     }
 }</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The bean passes the auto-configured <code>SequencedDeadLetterQueueFactory</code> to <code>factory(&#8230;&#8203;)</code> for the same reason as in <a href="#_configuring_dlq_with_an_eventprocessordefinition_bean">Configuring DLQ with an <code>EventProcessorDefinition</code> bean</a>: without it, the queue falls back to memory.</p>
 </div>
 </div>
 </div>
