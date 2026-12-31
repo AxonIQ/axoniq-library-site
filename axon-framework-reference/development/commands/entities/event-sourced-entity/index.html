@@ -573,7 +573,7 @@ It does not affect which entity instance is loaded.</p>
 <h2 id="_entity_members"><a class="anchor" href="#_entity_members"></a>Entity members</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>An event-sourced entity consists of four types of members:</p>
+<p>An event-sourced entity typically consists of four types of members:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -586,11 +586,11 @@ They validate the command and append the creation event.</p>
 They validate the command against current state and append events.</p>
 </li>
 <li>
-<p><strong>Event sourcing handlers</strong>: instance methods that apply events to update the entity&#8217;s state fields.
+<p><strong>Event sourcing handlers</strong>: instance methods that apply events to update the entity&#8217;s state fields, or <a href="#_static_event_sourcing_handlers">static methods</a> that return the next state.
 They must never contain business logic, only state assignments.</p>
 </li>
 <li>
-<p><strong>Entity creator</strong>: a constructor or static factory method that tells Axon how to construct the initial entity instance before replaying events.</p>
+<p><strong>Entity creator</strong>: a constructor or static factory method that tells Axon how to construct the initial entity instance before replaying events. It is optional when a static event sourcing handler creates the entity.</p>
 </li>
 </ul>
 </div>
@@ -702,6 +702,101 @@ These options allow you to derive a mutable <strong>and</strong> immutable entit
 <div class="paragraph">
 <p>For more details on the options, see the <a href="../entity-creator/" class="xref page">Entity creator</a> section.</p>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_static_event_sourcing_handlers"><a class="anchor" href="#_static_event_sourcing_handlers"></a>Static Event Sourcing handlers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An event sourcing handler can also be <code>static</code>.
+A static handler computes the next state from an event and the current state: like any other handler it receives the event as its first parameter, it receives the current entity state as an additional parameter, and it returns the next state.
+It can handle any event of the entity, not only the one that creates it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventSourcedEntity(tagKey = "courseId")
+record Course(String courseId, String name, int capacity) {
+
+    @EventSourcingHandler
+    static Course on(CourseCreated event, @Nullable Course state) {
+        return new Course(event.courseId(), event.name(), event.capacity());
+    }
+
+    @EventSourcingHandler
+    static @Nullable Course on(CourseCapacityChanged event, @Nullable Course state) {
+        return state == null ? null : new Course(state.courseId(), state.name(), event.capacity());
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The state parameter is <code>null</code> while the entity does not exist yet.
+That gives a static handler a case an instance handler cannot cover: it can create the entity from an event, without declaring a first-event-based <a href="../entity-creator/" class="xref page">entity creator</a> for it.
+Once the entity exists, the state parameter holds the current entity and the handler returns its next state, just like an instance handler that returns a new instance.
+While the state is still <code>null</code>, a static handler can also return <code>null</code> to decline creating the entity for that event.</p>
+</div>
+<div class="paragraph">
+<p>A static handler is invoked for its event even while the entity does not exist yet.
+A handler for an event that should only change an existing entity therefore checks for a <code>null</code> state, as the second handler above does, so that the entity stays absent.</p>
+</div>
+<div class="paragraph">
+<p>Static and instance handlers can be combined on one entity.
+An instance handler requires an existing entity, so it only runs once a static handler, or an entity creator, has produced one.</p>
+</div>
+<div class="paragraph">
+<p>The state parameter is optional.
+When a handler creates the entity purely from the event and does not need the previous state, you can omit it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventSourcingHandler
+static Course on(CourseCreated event) {
+    return new Course(event.courseId(), event.name(), event.capacity());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Because this handler has no access to the prior state, it produces a fresh instance from the event.
+Use it only for an event that establishes the entity; if that event type could also arrive once the entity already exists, it would replace the current state.
+Keep the state parameter (marked <code>@Nullable</code>) whenever the next state depends on the previous one.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>A static event sourcing handler with a state parameter always returns the next state: one declared <code>void</code>, or returning an unrelated type, is rejected when the entity is inspected.
+Once an entity exists, it stays non-null.
+A static event sourcing handler with a state parameter that returns <code>null</code> for an existing entity is rejected with a <code>StateEvolvingException</code>.
+Model the end of an entity&#8217;s lifecycle as a terminal state, for example a <code>closed</code> flag, rather than as a <code>null</code> entity.</p>
+</div>
+<div class="paragraph">
+<p>A static event sourcing handler without a state parameter keeps the rules of earlier versions, so existing handlers keep working.
+Once the entity exists, an entity it returns replaces the current state, and any other result, including <code>void</code> and <code>null</code>, keeps the current state.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>A static event sourcing handler cannot create a <a href="../entity-polymorphism/" class="xref page">polymorphic entity</a>, because the concrete type is chosen from an existing entity.
+Give a polymorphic entity an entity creator; without one, the application fails at startup.
+Once the entity exists, static handlers evolve it as usual.</p>
+</div>
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
