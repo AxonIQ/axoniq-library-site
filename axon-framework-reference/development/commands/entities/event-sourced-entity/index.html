@@ -1040,6 +1040,69 @@ The entity class structure is otherwise identical to the <a href="#_autodetected
 </div>
 </div>
 <div class="sect1">
+<h2 id="_evolving_from_a_sealed_event_type"><a class="anchor" href="#_evolving_from_a_sealed_event_type"></a>Evolving from a sealed event type</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An <code>@EventSourcingHandler</code> whose parameter is a sealed type evolves the entity from every concrete subtype, following the rules in <a href="../../../events/event-handlers/#sealed-event-types" class="xref page">Handling a sealed event type</a>.
+The handler can return the evolved entity:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">sealed interface AccountEvent permits AccountOpened, MoneyDeposited {
+}
+
+@Event(namespace = "bank")
+record AccountOpened(@EventTag(key = "accountId") String accountId) implements AccountEvent {
+}
+
+@Event(namespace = "bank")
+record MoneyDeposited(@EventTag(key = "accountId") String accountId, int amount) implements AccountEvent {
+}
+
+record Account(String accountId, int balance) {
+
+    @EventSourcingHandler
+    Account evolve(AccountEvent event) {
+        return switch (event) {
+            case AccountOpened opened -&gt; new Account(opened.accountId(), 0);
+            case MoneyDeposited deposited -&gt; new Account(accountId, balance + deposited.amount());
+        };
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For a declarative entity, <code>SealedTypeEntityEvolvingComponent</code> is one evolving component with an evolver per subtype.
+Pass it to the <code>entityEvolver</code> step of the messaging model.
+The entity factory is still required: it creates the first <code>Account</code>, which the evolver then evolves with the first event.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">static EventSourcingConfigurer configure(EventSourcingConfigurer configurer) {
+    return configurer.registerEntity(
+        EventSourcedEntityModule.declarative(String.class, Account.class)
+            .messagingModel((config, model) -&gt; model
+                .entityEvolver(accountEvolver(config))
+                .build())
+            .entityFactory(c -&gt; EventSourcedEntityFactory.fromIdentifier(accountId -&gt; new Account(accountId, 0)))
+            .criteriaResolver(c -&gt; (id, ctx) -&gt; EventCriteria.havingTags(Tag.of("accountId", id)))
+            .build()
+    );
+}
+
+static EntityEvolver&lt;Account&gt; accountEvolver(Configuration config) {
+    return new SealedTypeEntityEvolvingComponent&lt;&gt;(
+            AccountEvent.class,
+            Account::evolve,
+            config.getComponent(MessageTypeResolver.class),
+            config.getComponent(EventConverter.class)
+    );
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_placing_handlers_on_the_entity_vs_a_separate_component"><a class="anchor" href="#_placing_handlers_on_the_entity_vs_a_separate_component"></a>Placing handlers on the entity vs. a separate component</h2>
 <div class="sectionbody">
 <div class="paragraph">

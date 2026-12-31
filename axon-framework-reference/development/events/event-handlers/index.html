@@ -857,6 +857,289 @@ For example, a <code>name</code> attribute on your annotation sets the local nam
 Use them when an entity evolves from an event published under a name that differs from its payload class, for example an event from another module that the entity reads through its own class.</p>
 </div>
 </div>
+<div class="sect2">
+<h3 id="sealed-event-types"><a class="anchor" href="#sealed-event-types"></a>Handling a sealed event type</h3>
+<div class="paragraph">
+<p>An <code>@EventHandler</code> whose payload parameter is a sealed type handles every concrete subtype.
+Axon Framework subscribes the handler to the name of each subtype and converts the payload to the subtype registered for that name, so a <code>switch</code> on the parameter receives the subtype.
+The handler also keeps the name of the sealed type itself, as events may be stored under it.
+The payload of such an event is converted to the sealed type, see below.</p>
+</div>
+<div class="paragraph">
+<p>Take a sealed <code>AccountEvent</code> with two subtypes.
+<code>AccountOpened</code> has an <code>@Event</code> and <code>MoneyDeposited</code> has none, to show both ways a subtype gets its name:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">sealed interface AccountEvent permits AccountOpened, MoneyDeposited {
+}
+
+@Event(namespace = "bank")
+record AccountOpened(String accountId) implements AccountEvent {
+}
+
+record MoneyDeposited(String accountId, int amount) implements AccountEvent {
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>One handler takes the sealed type and switches over the subtypes:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventHandler
+public void on(AccountEvent event) {
+    switch (event) {
+        case AccountOpened opened -&gt; { /* ... */ }
+        case MoneyDeposited deposited -&gt; { /* ... */ }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Without annotations, <code>SealedTypeEventHandler</code> does the same for a function.
+Subscribe it for its <code>supportedEvents()</code>, which are the names of the subtypes and of the sealed type itself:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">static EventHandlingComponent accountProjection(Configuration config) {
+    var handler = new SealedTypeEventHandler&lt;&gt;(
+            AccountEvent.class,
+            (event, context) -&gt; {
+                switch (event) {
+                    case AccountOpened opened -&gt; { /* ... */ }
+                    case MoneyDeposited deposited -&gt; { /* ... */ }
+                }
+                return MessageStream.empty();
+            },
+            config.getComponent(MessageTypeResolver.class),
+            config.getComponent(EventConverter.class)
+    );
+    return SimpleEventHandlingComponent.create("account-projection")
+                                       .subscribe(handler.supportedEvents(), handler);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The attributes of an annotated handler decide which names it handles:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Handler</th>
+<th class="tableblock halign-left valign-top">Names handled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>@EventHandler</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the sealed type and of each subtype.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>@EventHandler(namespace = "legacy")</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The local name of the sealed type and of each subtype, in the <code>legacy</code> namespace.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>@EventHandler</code> and <code>@EventHandler(namespace = "legacy")</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Both sets of names.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>@EventHandler(name = "&#8230;&#8203;")</code> or <code>@EventHandler(eventName = "&#8230;&#8203;")</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One name, not one per subtype. With <code>name</code>, the namespace is still that of the sealed type. The payload is converted to the sealed type itself, see below.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The handlers below show each row of the table:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventHandler
+public void onEach(AccountEvent event) {
+    // "&lt;package&gt;.AccountEvent", "bank.AccountOpened" and "&lt;package&gt;.MoneyDeposited"
+}
+
+@EventHandler(namespace = "legacy")
+public void onEachLegacy(AccountEvent event) {
+    // "legacy.AccountEvent", "legacy.AccountOpened" and "legacy.MoneyDeposited"
+}
+
+@EventHandler
+@EventHandler(namespace = "legacy")
+public void onEachCurrentOrLegacy(AccountEvent event) {
+    // All six names
+}
+
+@EventHandler(eventName = "legacy.AccountChanged")
+public void onSingleName(AccountEvent event) {
+    // One name only
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Subtypes are named like any other event (see <a href="#annotated_event_handler_name_resolution">Annotated event handler name resolution</a>):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>@Event</code> on the subtype sets its name.</p>
+</li>
+<li>
+<p>Without <code>@Event</code>, the name is the class name, with the package as namespace.</p>
+</li>
+<li>
+<p><code>@Namespace</code> on the package applies to the subtypes in it that have <code>@Event</code>.</p>
+</li>
+<li>
+<p><code>@Namespace</code> on the sealed interface applies to nested subtypes that have <code>@Event</code>.</p>
+</li>
+<li>
+<p><code>@Event</code> on the sealed interface is not inherited.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Here the subtypes are nested in the sealed interface, and both take its <code>bank</code> namespace through their <code>@Event</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Namespace("bank")
+sealed interface CardEvent permits CardEvent.Issued, CardEvent.Blocked {
+
+    @Event
+    record Issued(String cardId) implements CardEvent {
+    }
+
+    @Event
+    record Blocked(String cardId) implements CardEvent {
+    }
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>A nested subtype without <code>@Event</code> gets a class-based name without its enclosing type.
+<code>AccountEvent.Created</code> and <code>OrderEvent.Created</code> in one package both resolve to <code>&lt;package&gt;.Created</code>.
+Give such subtypes an <code>@Event</code> with distinct names.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>An event is converted to the sealed type itself when it arrives under the name of the sealed type, or under the one name a handler declares with <code>name</code> or <code>eventName</code>.
+The converter then has to pick the subtype from the payload.
+With Jackson, put the type information in the payload:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = PaymentRefunded.class, name = "refunded"),
+        @JsonSubTypes.Type(value = PaymentVoided.class, name = "voided")
+})
+sealed interface PaymentEvent permits PaymentRefunded, PaymentVoided {
+}
+
+record PaymentRefunded(String paymentId) implements PaymentEvent {
+}
+
+record PaymentVoided(String paymentId) implements PaymentEvent {
+}
+
+class PaymentHandlers {
+
+    @EventHandler(eventName = "legacy.PaymentChanged")
+    public void on(PaymentEvent event) {
+        // A payload {"type": "refunded", "paymentId": "p1"} arrives as PaymentRefunded
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Some hierarchies need care:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 60%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Case</th>
+<th class="tableblock halign-left valign-top">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A permitted subtype is neither sealed nor final, for example a <code>non-sealed</code> interface</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Startup fails, because its subclasses cannot be listed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Two subtypes of the handler&#8217;s sealed parameter type resolve to the same name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Startup fails, unless it is the name of the sealed type. The handler then receives both as the sealed type.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The sealed parameter has a type argument other than <code>?</code>, for example <code>GenericEvent&lt;String&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Startup fails, because a subtype may implement the sealed type with another type argument. Use <code>GenericEvent&lt;?&gt;</code> or separate handlers. A wildcard equal to a declared bound that is one class without type arguments, such as <code>BoundedEvent&lt;? extends Number&gt;</code> for <code>BoundedEvent&lt;T extends Number&gt;</code>, handles every subtype.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The parameter is a type variable declared by the class, such as <code>on(E event)</code> in <code>Base&lt;E extends AccountEvent&gt;</code>, or a method type variable with several bounds or a bound with a type argument</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Startup fails, because a subclass or the extra bound may accept only some subtypes. A method type variable bound only to the sealed type, such as <code>&lt;E extends AccountEvent&gt; void on(E event)</code>, handles every subtype.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Another handler in the same class takes one of the subtypes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Both handlers run for that subtype. In an entity, make sure only one of them changes the state.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The sealed type is a concrete class</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The class is handled under its own name, next to its subclasses.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The sealed type is an abstract class</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Handled like a sealed interface.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The parameter is an enum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Handled under the name of the enum itself, as before.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Command handlers, query handlers and event handler interceptors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not split. Command and query handlers subscribe to the name of the sealed type itself, as before. Interceptors subscribe to no name: they match payloads by type when invoked, so they cover open branches as well.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Events stored under the old local name of a subtype do not reach the sealed handler.
+Add a method that takes the concrete subtype, declares the old name with <code>eventName</code>, and calls the sealed handler:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@EventHandler
+public void onAccount(AccountEvent event) {
+    // ...
+}
+
+@EventHandler(eventName = "legacy.AccountOpened")
+public void onLegacyAccountOpened(AccountOpened event) {
+    onAccount(event);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In Axoniq Framework, a <a href="../../message-transformation/defining-transformations/#_renaming_an_event" class="xref page">rename</a> in event transformation reads every event stored under the old name back under the subtype&#8217;s current name, so the sealed handler receives it without the extra method.</p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
